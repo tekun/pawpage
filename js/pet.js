@@ -187,6 +187,8 @@ function openCheckout(goalId, from) {
   $('#coAmount').value = suggestedGift(pet, currentGoal);
   $('#coHint').textContent = `${t('co.left', { n: left })} ${(pet.gifts || []).length ? t('co.median') : ''}`;
   $('#coErr').textContent = '';
+  $('#coAmount').removeAttribute('aria-invalid');
+  $('#coAmount').setAttribute('aria-describedby', 'coHint');
   drawFakeQr(pet.id + goalId);
   setMethod('sim-qr');
   $('#coPay').disabled = false;
@@ -197,6 +199,7 @@ function openCheckout(goalId, from) {
 $('#coPay').addEventListener('click', async () => {
   $('#coPay').disabled = true;
   $('#coErr').textContent = '';
+  $('#coAmount').removeAttribute('aria-invalid');
   const amountRM = Math.round(Number($('#coAmount').value));
   try {
     const res = await store.sponsor(pet.id, { goalId: currentGoal.id, amountRM, method, displayName: $('#coName').value.trim() || null });
@@ -226,7 +229,18 @@ $('#coPay').addEventListener('click', async () => {
       $('#cardImg').src = url; $('#dl').href = url;
     }
   } catch (e) {
-    $('#coErr').textContent = (e.details || [e.message]).join('; ');
+    const msgs = (e.details || [e.message]).map((x) => {
+      let m = /^amount must be a whole RM(\d+)-(\d+)/.exec(x);
+      if (m) return t('err.amount', { min: m[1], max: Math.min(+m[2], goalRemaining(currentGoal)) });
+      m = /^only RM(\d+) left/.exec(x);
+      return m ? t('err.left', { n: m[1] }) : x;
+    });
+    $('#coErr').textContent = msgs.join(' ');
+    if ((e.details || [e.message]).some((x) => /amount|left/.test(x))) {
+      $('#coAmount').setAttribute('aria-invalid', 'true');
+      $('#coAmount').setAttribute('aria-describedby', 'coHint coErr');
+      $('#coAmount').focus();
+    }
     $('#coPay').disabled = false;
   }
 });

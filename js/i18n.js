@@ -102,6 +102,8 @@ export const DICT = {
     'wa.demo': '(PawPage demo: payments are simulated)',
     'card.update': 'Update', 'card.thanksTo': 'Thanks to {names}',
     'ab.title': 'About PawPage · how the estimate works', 'ab.notTranslated': '',
+    'err.goalAmount': '{goal}: enter a whole amount from RM1 to RM5000.', 'err.invoice': '{goal}: enter the vet invoice or quote reference (at least 3 letters or numbers).',
+    'err.noGoal': 'Tick at least one goal.', 'err.amount': 'Enter a whole amount from RM{min} to RM{max}.', 'err.left': 'Only RM{n} is still needed for this goal. Enter RM{n} or less.',
   },
   ms: {
     'lang.toggle': 'English', 'lang.toggleAria': 'Switch to English', 'lang.draft': 'Terjemahan BM ialah draf dan perlu disemak oleh penutur asli (BM draft — native review needed).',
@@ -201,6 +203,8 @@ export const DICT = {
     'wa.demo': '(demo PawPage: bayaran simulasi)',
     'card.update': 'Berita terkini', 'card.thanksTo': 'Terima kasih kepada {names}',
     'ab.title': 'Tentang PawPage · cara anggaran berfungsi', 'ab.notTranslated': 'Kandungan halaman ini belum diterjemahkan ke Bahasa Malaysia.',
+    'err.goalAmount': '{goal}: masukkan jumlah bulat dari RM1 hingga RM5000.', 'err.invoice': '{goal}: masukkan rujukan invois atau sebut harga doktor haiwan (sekurang-kurangnya 3 huruf atau nombor).',
+    'err.noGoal': 'Tandakan sekurang-kurangnya satu sasaran.', 'err.amount': 'Masukkan jumlah bulat dari RM{min} hingga RM{max}.', 'err.left': 'Hanya RM{n} lagi diperlukan untuk sasaran ini. Masukkan RM{n} atau kurang.',
   },
 };
 

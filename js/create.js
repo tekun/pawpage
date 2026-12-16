@@ -114,8 +114,20 @@ function renderGoals() {
   }).join('');
 }
 
+/** Turn validator messages into the reader's language and point at the field: returns { text, field }. */
+function friendlyError(msg) {
+  const m = /^(\w+): (amount|a vet invoice)/.exec(msg);
+  if (m) {
+    const goal = t(`goal.${m[1]}`);
+    return m[2] === 'amount' ? { text: t('err.goalAmount', { goal }), field: `#g-${m[1]}-amt` } : { text: t('err.invoice', { goal }), field: `#g-${m[1]}-inv` };
+  }
+  if (/goals required/.test(msg)) return { text: t('err.noGoal'), field: '#g-food-on' };
+  return { text: msg, field: null };
+}
+
 $('#create').addEventListener('click', async () => {
   $('#createErr').textContent = '';
+  for (const el of document.querySelectorAll('#goals [aria-invalid]')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
   const goals = [...document.querySelectorAll('[data-goal]')]
     .filter((d) => d.querySelector('input[type=checkbox]').checked)
     .map((d) => ({ id: d.dataset.goal, amountRM: Math.round(Number(d.querySelector('.amt').value)), invoiceRef: d.querySelector('.inv')?.value.trim() || undefined }));
@@ -131,7 +143,11 @@ $('#create').addEventListener('click', async () => {
     $('#done').focus();
     $('#done').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
-    $('#createErr').innerHTML = (e.details || [e.message]).map(esc).join('<br>');
+    const errs = (e.details || [e.message]).map(friendlyError);
+    $('#createErr').innerHTML = errs.map((x) => esc(x.text)).join('<br>');
+    const fields = errs.map((x) => x.field && $(x.field)).filter(Boolean);
+    for (const el of fields) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'createErr'); }
+    fields[0]?.focus();
   } finally {
     $('#create').disabled = false;
   }

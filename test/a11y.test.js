@@ -170,3 +170,51 @@ test('about.html: accessible, and its numbers match model.json', { skip }, async
   const html = read('about.html');
   for (const s of ['grouped by rescuer', 'Correlation, not cause', '2018–2019', 'Bias', 'Privacy', 'No money moves']) assert.ok(html.includes(s), s);
 });
+
+test('touch targets: every control class gets at least 44 px height in the CSS; small screens drop the sticky header', () => {
+  const css = read('css/style.css');
+  // All declarations of rules whose selector is exactly `sel` (top level or inside a block).
+  const rule = (sel) => css.split('}').map((r) => r.split('{')).filter((r) => r.length >= 2 && r[r.length - 2].trim() === sel).map((r) => r[r.length - 1]).join(';');
+  for (const sel of ['.btn', '.lang', 'header.top nav a', 'input,select,textarea', '.tabs button', '.check']) assert.match(rule(sel), /min-height:44px/, sel);
+  assert.match(css, /@media \(max-width:420px\)\{[^@]*header\.top\{position:static\}/);
+});
+
+test('create.html: goal errors are in the reader language, mark the field invalid and move focus to it', { skip }, async () => {
+  const { DICT, setLang } = await import(new URL('js/i18n.js', SITE).href);
+  setLang('ms');
+  try {
+    const doc = await loadPage('create.html');
+    doc.getElementById('pet').dispatchEvent(new doc.defaultView.Event('submit', { cancelable: true }));
+    await tick(80);
+    doc.getElementById('g-food-amt').value = '0';
+    doc.getElementById('create').click();
+    await tick(80);
+    const err = doc.getElementById('createErr').textContent;
+    assert.ok(err.includes(DICT.ms['goal.food']), err);
+    assert.ok(!/amount must be|vet invoice reference is required/.test(err), err);
+    const amt = doc.getElementById('g-food-amt');
+    assert.equal(amt.getAttribute('aria-invalid'), 'true');
+    assert.equal(amt.getAttribute('aria-describedby'), 'createErr');
+    assert.equal(doc.activeElement, amt);
+    assert.equal(doc.getElementById('g-vaccine-inv').getAttribute('aria-invalid'), 'true');
+    assert.deepEqual(problems(doc), []);
+  } finally {
+    setLang('en');
+  }
+});
+
+test('pet.html checkout: a bad amount gives a readable error tied to the amount field', { skip }, async () => {
+  const doc = await loadPage('pet.html', '?id=demobobo01');
+  doc.querySelector('[data-sponsor]').click();
+  const amt = doc.getElementById('coAmount');
+  amt.value = '0';
+  doc.getElementById('coPay').click();
+  await tick(60);
+  assert.match(doc.getElementById('coErr').textContent, /^Enter a whole amount from RM1 to RM\d+\.$/);
+  assert.equal(amt.getAttribute('aria-invalid'), 'true');
+  assert.match(amt.getAttribute('aria-describedby'), /coErr/);
+  assert.equal(doc.activeElement, amt);
+  doc.getElementById('checkout').close();
+  doc.querySelector('[data-sponsor]').click();
+  assert.equal(amt.getAttribute('aria-invalid'), null);
+});
