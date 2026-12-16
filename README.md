@@ -8,7 +8,7 @@ Fundraising pages for shelter pets that need help the most, built for the Kaggle
 - The model runs in the visitor's browser. There is no inference server.
 - Payments are simulated (sandbox only). No data is taken from the live PetFinder.my site.
 
-Status: working prototype (December 2026). Not deployed.
+Status: working prototype (December 2026). Static site live on GitHub Pages; the Cloudflare Worker API is written and tested but not deployed.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ No build step. Serve the folder with any static server, for example `python -m h
 - `about.html`: how the estimate works (CV AUC, base rate), limits, privacy and what is simulated.
 - `pet.html?id=…`: sponsor page, simulated checkout, a 1080×1920 "I sponsored" card, and the simulated rescuer-verification flow.
 
-Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --test` (Node 20+). `test/fixtures.json` holds 5 synthetic rows (no competition data) with features and probabilities computed in Python by `../ml/make_fixtures.py` using the same `feats()` code as training; the tests check the JS model returns the same values.
+Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --test` (Node 20+). `test/fixtures.json` holds 6 synthetic rows (no competition data) with features and probabilities computed in Python by `../ml/make_fixtures.py` using the same `feats()` code as training; the tests check the JS model returns the same values.
 
 ## Layout
 
