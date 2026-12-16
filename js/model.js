@@ -23,7 +23,15 @@ const num = (v, d = 0) => (v === null || v === undefined || v === '' ? d : Numbe
  *   gender:'male'|'female'|'group', quantity, size 1-4, fur 1-3, health 1-3, fee, photoCount, videoCount,
  *   vaccinated/dewormed/sterilised:'yes'|'no'|'unsure', description, name, color1..3 (0 = none) }
  */
-export function buildFeatures(form, breedFreq) {
+// Story keyword flags (EN + BM, one CJK flag) from model.json "text_flags": [name, pattern] pairs written by
+// ml/textflags.py. Same rule as Python: lowercase, then regex search; patterns are plain substrings.
+export const compileFlags = (textFlags = []) => textFlags.map(([name, pattern]) => [name, new RegExp(pattern)]);
+export function textFlagValues(text, compiled) {
+  const s = String(text ?? '').toLowerCase();
+  return compiled.map(([, rx]) => (rx.test(s) ? 1 : 0));
+}
+
+export function buildFeatures(form, breedFreq, compiledFlags = []) {
   const breed1 = num(form.breed1, 0);
   const gender = GENDER[form.gender] ?? num(form.gender);
   const yn = (v) => YN[v] ?? num(v);
@@ -45,6 +53,7 @@ export function buildFeatures(form, breedFreq) {
     countWords(form.description), // desc_words
     name === null || name === undefined || name === '' ? 0 : 1, // has_name (pandas notna; empty CSV cell = NaN)
     c1, (c1 > 0) + (c2 > 0) + (c3 > 0),
+    ...textFlagValues(form.description, compiledFlags), // kw_* / has_cjk
   ];
 }
 
@@ -59,13 +68,14 @@ function walk(node, x) {
 
 export function createModel(json) {
   const { trees, breed_freq: breedFreq, features } = json;
+  const flags = compileFlags(json.text_flags);
   function rawScore(x) {
     let s = 0;
     for (const t of trees) s += walk(t, x);
     return s;
   }
   const probFromVector = (x) => 1 / (1 + Math.exp(-rawScore(x)));
-  const score = (form) => probFromVector(buildFeatures(form, breedFreq));
+  const score = (form) => probFromVector(buildFeatures(form, breedFreq, flags));
 
   /**
    * Up to 3 suggestions, only for presentation factors a shelter controls.
@@ -94,7 +104,7 @@ export function createModel(json) {
     return out.slice(0, max);
   }
 
-  return { features, breedFreq, buildFeatures: (f) => buildFeatures(f, breedFreq), probFromVector, score, suggestions, cvAuc: json.cv_auc, baseRate: json.base_rate };
+  return { features, breedFreq, buildFeatures: (f) => buildFeatures(f, breedFreq, flags), textFlags: json.text_flags || [], probFromVector, score, suggestions, cvAuc: json.cv_auc, baseRate: json.base_rate };
 }
 
 export async function loadModel(url = 'model.json') {

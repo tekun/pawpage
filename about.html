@@ -19,8 +19,8 @@
     <ul>
       <li><strong>What it predicts:</strong> the chance that a listing like this one is <em>not</em> adopted within 100 days. In the training data, <span data-fact="base">28%</span> of listings ended that way (the base rate).</li>
       <li><strong>Training data:</strong> about 15,000 public PetFinder.my listings from 2018–2019, released for the Kaggle "PetFinder.my Adoption Prediction" competition and used under its rules. PawPage does not take data from the live PetFinder.my site.</li>
-      <li><strong>Model:</strong> a small gradient-boosted tree model (LightGBM, <span data-fact="trees">300</span> trees) using only the fields in the shelter form: species, age, breed, gender, group size, size, fur, colours, health, vaccination, deworming, sterilisation, fee, number of photos and videos, story length and whether the pet has a name. It runs in your browser (about 220 KB); there is no prediction server.</li>
-      <li><strong>Accuracy:</strong> cross-validated AUC <span data-fact="auc">0.746</span>. The folds were grouped by rescuer, so the model was always tested on rescuers it had not seen. AUC 0.75 means the model ranks a long-stay listing above a quickly adopted one about 3 times out of 4. It is far from certain for any single pet.</li>
+      <li><strong>Model:</strong> a small gradient-boosted tree model (LightGBM, <span data-fact="trees">300</span> trees) using only the fields in the shelter form: species, age, breed, gender, group size, size, fur, colours, health, vaccination, deworming, sterilisation, fee, number of photos and videos, story length, whether the pet has a name, and 12 yes/no keyword flags from the story in English and Malay (for example <em>vaccinated / divaksin</em>, <em>litter / tandas</em>, <em>friendly / manja</em>, <em>urgent / segera</em>). It runs in your browser (about 220 KB); there is no prediction server.</li>
+      <li><strong>Accuracy:</strong> cross-validated AUC <span data-fact="auc">0.749</span>. The folds were grouped by rescuer, so the model was always tested on rescuers it had not seen. AUC 0.75 means the model ranks a long-stay listing above a quickly adopted one about 3 times out of 4. It is far from certain for any single pet.</li>
       <li><strong>Tips:</strong> the "what you could change" list only uses factors a shelter controls (photos, story length, listing vaccination and sterilisation status, a name). Each number comes from re-running the model with that one detail changed.</li>
     </ul>
   </section>
@@ -31,8 +31,8 @@
       <li><strong>Correlation, not cause.</strong> Listings with more photos were adopted faster on average, but adding photos does not guarantee a faster adoption. Shelters that post more photos may differ in other ways.</li>
       <li><strong>Old data.</strong> The listings are from 2018–2019. Adoption patterns, prices and the site itself have changed since.</li>
       <li><strong>Bias.</strong> The data covers one Malaysian site. It reflects past adopters' preferences (for example for young or light-coloured animals), and a "not adopted in 100 days" label also includes listings that were never updated. The estimate can repeat those patterns. It is used here to send help to pets that may wait longer, never to judge or hide any animal.</li>
-      <li><strong>Weaker for some groups.</strong> Measured with rescuer-grouped cross-validation on this browser model: AUC 0.74 for cats, 0.75 for dogs, 0.74 for pets 3 years and older, 0.72 for pets with a health issue, and only 0.64 for listings with no photo. Treat estimates for unusual pets, and for listings without photos, with extra care.</li>
-      <li><strong>Missing signals.</strong> The model does not look at the photos themselves or the words of the story, only at their number and length.</li>
+      <li><strong>Weaker for some groups.</strong> Measured with rescuer-grouped cross-validation on this browser model: AUC 0.74 for cats, 0.75 for dogs, 0.74 for pets 3 years and older, 0.71 for pets with a health issue, and only 0.655 for listings with no photo (the story keywords moved it by less than 0.002). Treat estimates for unusual pets, and for listings without photos, with extra care.</li>
+      <li><strong>Missing signals.</strong> The model does not look at the photos themselves, only at how many there are. From the story it uses only its length and the 12 keyword flags, not its meaning.</li>
     </ul>
   </section>
 
@@ -53,6 +53,7 @@
       <li><strong>Matching.</strong> The 1:1 match by a "demo sponsor" is simulated. We use 1:1 because research on charitable matching found that larger ratios (2:1, 3:1) did not raise more (Karlan &amp; List, 2007).</li>
       <li><strong>Rescuer verification.</strong> The "Verified rescuer (simulated)" badge is granted without a real check. A live version would review the shelter's registration and a recent vet invoice.</li>
       <li><strong>Prices.</strong> Goal amounts are illustrative, based on SPCA Selangor published fees (sterilisation RM120 cat / RM180 dog, vaccination RM50, deworming RM5). Each shelter replaces them with its own vet invoice, and medical goals require an invoice reference.</li>
+      <li><strong>Sponsors and updates.</strong> The sponsor wall shows only a first name and initial ("Siti A."), never the full name. Milestone updates are fixed templates ("vaccination done") that the page creator can post only after a goal is fully funded.</li>
       <li><strong>Demo pets.</strong> The five pets on the front page are synthetic profiles, not real animals.</li>
     </ul>
   </section>

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createModel, buildFeatures, countWords } from '../js/model.js';
+import { createModel, buildFeatures, compileFlags, textFlagValues, countWords } from '../js/model.js';
 
 const modelJson = JSON.parse(readFileSync(new URL('../model.json', import.meta.url)));
 const fx = JSON.parse(readFileSync(new URL('./fixtures.json', import.meta.url)));
@@ -9,12 +9,25 @@ const model = createModel(modelJson);
 
 test('feature names match model.json', () => {
   assert.deepEqual(fx.features, modelJson.features);
-  assert.equal(modelJson.features.length, 23);
+  assert.equal(modelJson.features.length, 23 + modelJson.text_flags.length);
+  assert.deepEqual(modelJson.features.slice(23), modelJson.text_flags.map(([n]) => n));
+});
+
+test('story keyword flags: lowercase substring match in EN and BM', () => {
+  const c = compileFlags(modelJson.text_flags);
+  const names = modelJson.text_flags.map(([n]) => n);
+  const on = (text) => names.filter((n, i) => textFlagValues(text, c)[i]);
+  assert.deepEqual(on(''), []);
+  assert.deepEqual(on(null), []);
+  assert.ok(on('Sudah DIVAKSIN dan dimandulkan').includes('kw_vacc'));
+  assert.ok(on('Sudah DIVAKSIN dan dimandulkan').includes('kw_steril'));
+  assert.ok(on('Very friendly and uses the litter box').includes('kw_toilet'));
+  assert.ok(on('很乖').includes('has_cjk'));
 });
 
 for (const row of fx.rows) {
   test(`${row.row}: JS features and probability equal Python`, () => {
-    const x = buildFeatures(row.form, modelJson.breed_freq);
+    const x = buildFeatures(row.form, modelJson.breed_freq, compileFlags(modelJson.text_flags));
     assert.deepEqual(x, row.features);
     assert.ok(Math.abs(model.score(row.form) - row.prob) < 1e-12, `${model.score(row.form)} vs ${row.prob}`);
   });
