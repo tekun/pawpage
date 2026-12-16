@@ -1,0 +1,7 @@
+{
+  "name": "pawpage",
+  "private": true,
+  "type": "module",
+  "description": "PawPage static site + optional Cloudflare Worker. No build step.",
+  "scripts": { "test": "node --test" }
+}
