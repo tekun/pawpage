@@ -2,6 +2,11 @@
   "name": "pawpage",
   "private": true,
   "type": "module",
-  "description": "PawPage static site + optional Cloudflare Worker. No build step.",
-  "scripts": { "test": "node --test" }
+  "description": "PawPage static site + optional Cloudflare Worker. No build step. jsdom is only used by the accessibility tests.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
 }

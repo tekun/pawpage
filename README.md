@@ -17,7 +17,7 @@ No build step. Serve the folder with any static server, for example `python -m h
 - `create.html`: shelter form, then the risk estimate with up to 3 "what you could change" tips, then sponsor goals, then the page.
 - `pet.html?id=…`: sponsor page, simulated checkout, a 1080×1920 "I sponsored" card, and the simulated rescuer-verification flow.
 
-Tests: `node --test` (Node 20+). `test/fixtures.json` holds 5 synthetic rows (no competition data) with features and probabilities computed in Python by `../ml/make_fixtures.py` using the same `feats()` code as training; the tests check the JS model returns the same values.
+Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --test` (Node 20+). `test/fixtures.json` holds 5 synthetic rows (no competition data) with features and probabilities computed in Python by `../ml/make_fixtures.py` using the same `feats()` code as training; the tests check the JS model returns the same values.
 
 ## Layout
 
