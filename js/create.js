@@ -1,9 +1,11 @@
 import { loadModel, riskBand, countWords } from './model.js';
 import { createStore } from './store.js';
-import { API_BASE, GOAL_TEMPLATES, PRICES_NOTE, LIMITS } from './config.js';
+import { API_BASE, GOAL_TEMPLATES, LIMITS } from './config.js';
 import { imageToAHash } from './ahash.js';
+import { mountLang, t } from './i18n.js';
 import { $, esc, pct, BREEDS, COLORS } from './ui.js';
 
+mountLang();
 const store = createStore(API_BASE);
 const modelP = loadModel('model.json');
 const form = $('#pet');
@@ -13,7 +15,7 @@ function fillBreeds() {
   const sp = $('#species').value;
   $('#breed1').innerHTML = BREEDS[sp].map(([id, label]) => `<option value="${id ?? ''}">${esc(label)}</option>`).join('');
 }
-const colorOpts = (none) => (none ? '<option value="0">None</option>' : '') + COLORS.map(([id, l]) => `<option value="${id}">${l}</option>`).join('');
+const colorOpts = (none) => (none ? `<option value="0">${t('color.0')}</option>` : '') + COLORS.map(([id]) => `<option value="${id}">${t(`color.${id}`)}</option>`).join('');
 $('#color1').innerHTML = colorOpts(false);
 $('#color2').innerHTML = colorOpts(true);
 $('#color3').innerHTML = colorOpts(true);
@@ -63,13 +65,18 @@ async function processPhoto(file) {
 $('#photos').addEventListener('change', async (e) => {
   const files = [...e.target.files].slice(0, LIMITS.photosMax);
   photos = [];
-  $('#thumbs').innerHTML = '<span class="muted small">Processing…</span>';
+  $('#thumbs').innerHTML = `<span class="muted small">${t('cr.processing')}</span>`;
   for (const f of files) {
     try { photos.push(await processPhoto(f)); } catch { /* skip unreadable files */ }
   }
-  $('#thumbs').innerHTML = photos.map((p, i) => `<img src="${p.dataUrl}" alt="Photo ${i + 1}">`).join('');
+  $('#thumbs').innerHTML = photos.map((p, i) => `<img src="${p.dataUrl}" alt="${esc(t('cr.photoN', { n: i + 1 }))}">`).join('');
   if (int('#photoCount') < photos.length) $('#photoCount').value = photos.length;
 });
+
+function suggText(s) {
+  if (s.id === 'status') return t('sugg.status', { list: s.params.fields.map((k) => t({ vaccinated: 'cr.vac', dewormed: 'cr.dew', sterilised: 'cr.ste' }[k]).toLowerCase()).join(' / ') });
+  return t(`sugg.${s.id}`, s.params);
+}
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -79,28 +86,28 @@ form.addEventListener('submit', async (e) => {
   const band = riskBand(p);
   $('#riskPct').textContent = pct(p);
   $('#riskPct').className = `risk ${band.key}`;
-  $('#riskText').innerHTML = `<span class="pill ${band.key}">${esc(band.label)}</span> <span class="muted small">Across all past listings the average was ${pct(model.baseRate)}.</span>`;
-  $('#auc').textContent = model.cvAuc;
+  $('#riskText').innerHTML = `<span class="pill ${band.key}">${esc(t(`risk.${band.key}`))}</span> <span class="muted small">${esc(t('cr.avg', { p: pct(model.baseRate) }))}</span>`;
+  $('#riskExplain').textContent = t('cr.riskExplain', { auc: model.cvAuc });
   const s = model.suggestions(f);
   $('#sugg').innerHTML = s.length
-    ? s.map((x) => `<li>${esc(x.text)}: estimated ${pct(x.from)} → ${pct(x.to)} (${Math.round(x.delta * 100)} points)</li>`).join('')
-    : '<li>No presentation change lowers the estimate noticeably. A sponsor page can still help with costs.</li>';
+    ? s.map((x) => `<li>${esc(t('sugg.line', { text: suggText(x), from: pct(x.from), to: pct(x.to), d: Math.round(x.delta * 100) }))}</li>`).join('')
+    : `<li>${esc(t('sugg.none'))}</li>`;
   $('#result').hidden = false;
   renderGoals();
   $('#goalsCard').hidden = false;
+  $('#result').focus();
   $('#result').scrollIntoView({ behavior: 'smooth' });
 });
 
 function renderGoals() {
   const sp = $('#species').value;
-  $('#pricesNote').textContent = PRICES_NOTE;
   const f = readForm();
-  $('#goals').innerHTML = GOAL_TEMPLATES.map((t) => {
-    const on = t.id === 'food' || (t.id === 'vaccine' && f.vaccinated !== 'yes') || (t.id === 'deworm' && f.dewormed !== 'yes') || (t.id === 'sterilise' && f.sterilised !== 'yes');
-    return `<div class="goal" data-goal="${t.id}">
-      <label class="check"><input type="checkbox" ${on ? 'checked' : ''}> ${esc(t.label)}</label>
-      <div class="row"><div><label>Amount (RM)</label><input class="amt" type="number" min="1" max="5000" value="${t.amountRM[sp]}"></div>
-      ${t.medical ? '<div><label>Vet invoice / quote reference</label><input class="inv" maxlength="60" placeholder="e.g. INV-2026-0142"></div>' : ''}</div></div>`;
+  $('#goals').innerHTML = GOAL_TEMPLATES.map((g) => {
+    const on = g.id === 'food' || (g.id === 'vaccine' && f.vaccinated !== 'yes') || (g.id === 'deworm' && f.dewormed !== 'yes') || (g.id === 'sterilise' && f.sterilised !== 'yes');
+    return `<fieldset class="goal" data-goal="${g.id}"><legend class="visually-hidden">${esc(t(`goal.${g.id}`))}</legend>
+      <label class="check" for="g-${g.id}-on"><input type="checkbox" id="g-${g.id}-on" ${on ? 'checked' : ''}> ${esc(t(`goal.${g.id}`))}</label>
+      <div class="row"><div><label for="g-${g.id}-amt">${t('cr.amount')}</label><input class="amt" id="g-${g.id}-amt" type="number" inputmode="numeric" min="1" max="5000" value="${g.amountRM[sp]}"></div>
+      ${g.medical ? `<div><label for="g-${g.id}-inv">${t('cr.invoice')}</label><input class="inv" id="g-${g.id}-inv" maxlength="60" autocomplete="off" placeholder="${esc(t('cr.invoicePh'))}"></div>` : ''}</div></fieldset>`;
   }).join('');
 }
 
@@ -113,14 +120,12 @@ $('#create').addEventListener('click', async () => {
   $('#create').disabled = true;
   try {
     const r = await store.createPet(input);
-    $('#warn').innerHTML = r.warnings?.length
-      ? `<p class="notice">Possible duplicate photo: ${r.warnings.map((w) => `photo ${w.photo + 1} looks like a photo on ${w.matches.map((m) => `<a href="pet.html?id=${encodeURIComponent(m.id)}">another page</a>`).join(', ')}`).join('; ')}. Please check you are not listing the same pet twice. Reused photos are a common sign of donation scams.</p>`
-      : '';
+    const items = (r.warnings || []).map((w) => `${esc(t('cr.dupItem', { n: w.photo + 1 }))} ${w.matches.map((m) => `<a href="pet.html?id=${encodeURIComponent(m.id)}">${esc(t('cr.anotherPage'))}</a>`).join(', ')}`);
+    $('#warn').innerHTML = items.length ? `<p class="notice" role="alert">${t('cr.dup', { list: items.join('; ') })}</p>` : '';
     $('#openPage').href = `pet.html?id=${encodeURIComponent(r.id)}`;
-    $('#storeNote').textContent = store.kind === 'local'
-      ? 'Demo mode: the page is saved in this browser only (localStorage). Set API_BASE in js/config.js to use the Cloudflare Worker.'
-      : 'Saved to the PawPage server.';
+    $('#storeNote').textContent = t(store.kind === 'local' ? 'cr.storeLocal' : 'cr.storeWorker');
     $('#done').hidden = false;
+    $('#done').focus();
     $('#done').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
     $('#createErr').innerHTML = (e.details || [e.message]).map(esc).join('<br>');

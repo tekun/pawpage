@@ -3,43 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sponsor a pet · PawPage</title>
+<title>PawPage</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="index.html">PawPage</a><nav><a href="index.html#pets">Pets</a><a href="create.html">For shelters</a></nav></header>
-<main id="main" aria-live="polite"><p class="muted">Loading…</p></main>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Pets</a><a href="create.html" data-i18n="nav.shelters">For shelters</a><a href="about.html" data-i18n="nav.about">About</a></nav></header>
+<main id="main" aria-live="polite"><p class="muted" data-i18n="common.loading">Loading…</p></main>
 
-<dialog id="checkout">
+<dialog id="checkout" aria-labelledby="coTitle">
   <div class="inner">
-    <p class="notice sim"><strong>SIMULATED PAYMENT.</strong> No money moves. This demo shows the flow only.</p>
-    <h3 id="coTitle"></h3>
-    <label for="coAmount">Amount (RM)</label>
-    <input id="coAmount" type="number" inputmode="numeric" min="1">
+    <p class="notice sim"><strong data-i18n="co.sim">SIMULATED PAYMENT. No money moves. This demo shows the flow only.</strong></p>
+    <h2 class="h3" id="coTitle"></h2>
+    <label for="coAmount" data-i18n="co.amount">Amount (RM)</label>
+    <input id="coAmount" type="number" inputmode="numeric" min="1" aria-describedby="coHint">
     <div class="muted small" id="coHint"></div>
-    <label for="coName">Name on the sponsor list (optional)</label>
-    <input id="coName" maxlength="30" placeholder="A kind person">
-    <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tabQr" aria-selected="true">QR bank transfer</button>
-      <button type="button" role="tab" id="tabCard" aria-selected="false">Card (sandbox)</button>
+    <label for="coName" data-i18n="co.name">Name on the sponsor list (optional)</label>
+    <input id="coName" maxlength="30" autocomplete="nickname" placeholder="A kind person" data-i18n-ph="co.namePh">
+    <div class="tabs" role="tablist" aria-label="Payment method (simulated)" data-i18n-aria="co.method">
+      <button type="button" role="tab" id="tabQr" aria-selected="true" aria-controls="paneQr" data-i18n="co.qr">QR bank transfer</button>
+      <button type="button" role="tab" id="tabCard" aria-selected="false" aria-controls="paneCard" tabindex="-1" data-i18n="co.card">Card (sandbox)</button>
     </div>
-    <div id="paneQr">
-      <canvas class="qr" id="qr" width="29" height="29" aria-label="Simulated QR code, not payable"></canvas>
-      <p class="muted small" style="text-align:center">SIMULATED code. It does not encode a payment and cannot be scanned to pay.</p>
+    <div id="paneQr" role="tabpanel" aria-labelledby="tabQr">
+      <canvas class="qr" id="qr" width="29" height="29" role="img" aria-label="Simulated QR code, not payable" data-i18n-aria="co.qrAria"></canvas>
+      <p class="muted small center" data-i18n="co.qrNote">SIMULATED code. It does not encode a payment and cannot be scanned to pay.</p>
     </div>
-    <div id="paneCard" hidden>
-      <label>Card number (sandbox)</label><input value="0000 0000 0000 0000" disabled>
-      <p class="muted small">Sandbox only. Do not enter a real card. In a live version a licensed payment provider would handle this step.</p>
+    <div id="paneCard" role="tabpanel" aria-labelledby="tabCard" hidden>
+      <label for="cardNo" data-i18n="co.cardLabel">Card number (sandbox)</label><input id="cardNo" value="0000 0000 0000 0000" disabled>
+      <p class="muted small" data-i18n="co.cardNote">Sandbox only. Do not enter a real card. In a live version a licensed payment provider would handle this step.</p>
     </div>
-    <div id="coErr" class="error"></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn secondary" type="button" id="coCancel">Cancel</button>
-      <button class="btn" type="button" id="coPay">Complete simulated payment</button>
+    <div id="coErr" class="error" role="alert"></div>
+    <div class="row actions">
+      <button class="btn secondary" type="button" id="coCancel" data-i18n="co.cancel">Cancel</button>
+      <button class="btn" type="button" id="coPay" data-i18n="co.pay">Complete simulated payment</button>
     </div>
   </div>
 </dialog>
 
-<footer>PawPage is a hackathon prototype. Payments are simulated; a live version would pay the shelter directly through a licensed provider. No data is taken from the live PetFinder.my site.</footer>
+<footer><p data-i18n="footer.pet">PawPage is a hackathon prototype. Payments are simulated; a live version would pay the shelter directly through a licensed provider. No data is taken from the live PetFinder.my site.</p></footer>
 <script type="module" src="js/pet.js"></script>
 </body>
 </html>

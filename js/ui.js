@@ -1,4 +1,5 @@
 // Small shared UI helpers. No framework.
+import { t } from './i18n.js';
 export const $ = (s, root = document) => root.querySelector(s);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const pct = (p) => `${Math.round(p * 100)}%`;
@@ -11,9 +12,9 @@ export const BREEDS = {
 export const COLORS = [[1, 'Black', '#2b2b2b'], [2, 'Brown', '#8b5a2b'], [3, 'Golden', '#d9a441'], [4, 'Yellow', '#e8c95a'], [5, 'Cream', '#efdfbf'], [6, 'Gray', '#9ca3af'], [7, 'White', '#f8f8f8']];
 
 export function ageText(m) {
-  if (m < 12) return `${m} month${m === 1 ? '' : 's'}`;
+  if (m < 12) return t(m === 1 ? 'age.month' : 'age.months', { n: m });
   const y = Math.floor(m / 12);
-  return `${y} year${y === 1 ? '' : 's'}`;
+  return t(y === 1 ? 'age.year' : 'age.years', { n: y });
 }
 
 /** Simple drawn placeholder (no stock photos): coloured background + a cat or dog head. */
@@ -26,7 +27,8 @@ export function petArtSvg(pet) {
 }
 export const petImage = (pet) => pet.photos?.[0] || petArtSvg(pet);
 
-export function bar(raised, target) {
+export function bar(raised, target, label = '') {
   const w = target ? Math.min(100, Math.round((raised / target) * 100)) : 0;
-  return `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${raised}"><span style="width:${w}%"></span></div>`;
+  const text = t('common.raised', { raised, target });
+  return `<div class="bar" role="progressbar" aria-label="${esc(label || text)}" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${raised}" aria-valuetext="${esc(text)}"><span style="width:${w}%"></span></div>`;
 }

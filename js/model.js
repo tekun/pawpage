@@ -75,18 +75,18 @@ export function createModel(json) {
   function suggestions(form, max = 3) {
     const base = score(form);
     const out = [];
-    const tryChange = (id, text, patch) => {
+    const tryChange = (id, text, patch, params = {}) => {
       const p = score({ ...form, ...patch });
-      if (p < base - 0.0005) out.push({ id, text, patch, from: base, to: p, delta: p - base });
+      if (p < base - 0.0005) out.push({ id, text, params, patch, from: base, to: p, delta: p - base });
     };
     const photos = num(form.photoCount);
-    if (photos < 6) tryChange('photos', `Add more photos (${photos} → ${Math.max(6, photos + 3)})`, { photoCount: Math.max(6, photos + 3) });
+    if (photos < 6) tryChange('photos', `Add more photos (${photos} → ${Math.max(6, photos + 3)})`, { photoCount: Math.max(6, photos + 3) }, { a: photos, b: Math.max(6, photos + 3) });
     const words = countWords(form.description);
-    if (words < 80) tryChange('description', `Write a longer story (${words} → about 80 words)`, { description: `${form.description || ''} ${'word '.repeat(80 - words)}` });
+    if (words < 80) tryChange('description', `Write a longer story (${words} → about 80 words)`, { description: `${form.description || ''} ${'word '.repeat(80 - words)}` }, { a: words });
     const unsure = ['vaccinated', 'dewormed', 'sterilised'].filter((k) => form[k] === 'unsure');
     if (unsure.length) {
       const patch = Object.fromEntries(unsure.map((k) => [k, 'yes']));
-      tryChange('status', `Confirm with your vet and list ${unsure.join(' / ')} status (shown here as if done)`, patch);
+      tryChange('status', `Confirm with your vet and list ${unsure.join(' / ')} status (counted here as if done)`, patch, { fields: unsure });
     }
     const noName = form.name === null || form.name === undefined || String(form.name).trim() === '';
     if (noName) tryChange('name', 'Give the pet a name', { name: 'Name' });
