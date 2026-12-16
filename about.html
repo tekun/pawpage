@@ -31,7 +31,7 @@
       <li><strong>Correlation, not cause.</strong> Listings with more photos were adopted faster on average, but adding photos does not guarantee a faster adoption. Shelters that post more photos may differ in other ways.</li>
       <li><strong>Old data.</strong> The listings are from 2018–2019. Adoption patterns, prices and the site itself have changed since.</li>
       <li><strong>Bias.</strong> The data covers one Malaysian site. It reflects past adopters' preferences (for example for young or light-coloured animals), and a "not adopted in 100 days" label also includes listings that were never updated. The estimate can repeat those patterns. It is used here to send help to pets that may wait longer, never to judge or hide any animal.</li>
-      <li><strong>Weaker for some groups.</strong> In our earlier baseline model, accuracy was lower for senior pets (AUC about 0.72) than overall. Treat estimates for unusual pets with extra care.</li>
+      <li><strong>Weaker for some groups.</strong> Measured with rescuer-grouped cross-validation on this browser model: AUC 0.74 for cats, 0.75 for dogs, 0.74 for pets 3 years and older, 0.72 for pets with a health issue, and only 0.64 for listings with no photo. Treat estimates for unusual pets, and for listings without photos, with extra care.</li>
       <li><strong>Missing signals.</strong> The model does not look at the photos themselves or the words of the story, only at their number and length.</li>
     </ul>
   </section>
