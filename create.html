@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create a sponsor page · PawPage</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html">PawPage</a><nav><a href="index.html#pets">Pets</a><a href="create.html">For shelters</a></nav></header>
+<main>
+  <h1>Create a sponsor page</h1>
+  <p class="muted">For shelters and rescuers. The estimate runs in this browser; nothing is sent until you create the page.</p>
+  <form id="pet" class="card" novalidate>
+    <h3>About the pet</h3>
+    <div class="row">
+      <div><label for="name">Name</label><input id="name" maxlength="40" placeholder="e.g. Bobo"></div>
+      <div><label for="species">Species</label><select id="species"><option value="dog">Dog</option><option value="cat">Cat</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="ageMonths">Age (months)</label><input id="ageMonths" type="number" inputmode="numeric" min="0" max="300" value="12"></div>
+      <div><label for="breed1">Breed</label><select id="breed1"></select></div>
+      <div><label for="gender">Gender</label><select id="gender"><option value="male">Male</option><option value="female">Female</option><option value="group">Group (2 or more)</option></select></div>
+    </div>
+    <div class="row">
+      <div id="qtyWrap" hidden><label for="quantity">How many in the group</label><input id="quantity" type="number" min="1" max="20" value="1"></div>
+      <div><label for="size">Size when grown</label><select id="size"><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></div>
+      <div><label for="fur">Fur length</label><select id="fur"><option value="1">Short</option><option value="2">Medium</option><option value="3">Long</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="color1">Main colour</label><select id="color1"></select></div>
+      <div><label for="color2">Second colour</label><select id="color2"></select></div>
+      <div><label for="color3">Third colour</label><select id="color3"></select></div>
+    </div>
+    <div class="row">
+      <div><label for="vaccinated">Vaccinated</label><select id="vaccinated"><option value="yes">Yes</option><option value="no">No</option><option value="unsure" selected>Not sure</option></select></div>
+      <div><label for="dewormed">Dewormed</label><select id="dewormed"><option value="yes">Yes</option><option value="no">No</option><option value="unsure" selected>Not sure</option></select></div>
+      <div><label for="sterilised">Sterilised</label><select id="sterilised"><option value="yes">Yes</option><option value="no">No</option><option value="unsure" selected>Not sure</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="health">Health</label><select id="health"><option value="1">Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></div>
+      <div><label for="fee">Adoption fee (RM)</label><input id="fee" type="number" min="0" max="3000" value="0"></div>
+      <div><label for="photoCount">Photos in the adoption listing</label><input id="photoCount" type="number" min="0" max="30" value="1"></div>
+    </div>
+    <label for="description">Story</label>
+    <textarea id="description" maxlength="3000" placeholder="Who is this pet? Personality, how they were found, what kind of home suits them."></textarea>
+    <div class="muted small"><span id="words">0</span> words</div>
+    <label for="photos">Photos for the sponsor page (up to 3)</label>
+    <input id="photos" type="file" accept="image/*" multiple>
+    <div id="thumbs" class="thumbs"></div>
+    <p class="muted small">Photos are resized in your browser. A small fingerprint (aHash) of each photo is kept to warn about photos that were already used on PawPage.</p>
+    <button class="btn" id="estimate" type="submit">Estimate long-stay risk</button>
+  </form>
+
+  <section id="result" class="card" hidden aria-live="polite">
+    <h3>Estimated long-stay risk</h3>
+    <div class="risk" id="riskPct"></div>
+    <div id="riskText"></div>
+    <p class="muted small">This is the estimated chance that a pet with a similar listing waits more than 100 days, learned from about 15,000 public PetFinder.my listings from 2018–2019 (model AUC <span id="auc"></span>). It is an estimate, not a judgement of this pet, and it can be wrong for any single animal.</p>
+    <h3>What you could change</h3>
+    <ul id="sugg" class="sugg"></ul>
+    <p class="muted small">Changes are estimated by re-running the model with that one detail changed. They show patterns in past listings (correlation), not proof that the change causes faster adoption.</p>
+  </section>
+
+  <section id="goalsCard" class="card" hidden>
+    <h3>Sponsor goals</h3>
+    <p class="notice" id="pricesNote"></p>
+    <div id="goals"></div>
+    <p class="muted small">Medical goals need the reference number of the vet invoice or quote. Sponsors see it on the page.</p>
+    <div id="createErr" class="error"></div>
+    <button class="btn" id="create" type="button">Create sponsor page</button>
+  </section>
+
+  <section id="done" class="card" hidden>
+    <h3>Page created</h3>
+    <div id="warn"></div>
+    <p><a class="btn" id="openPage" href="#">Open the sponsor page</a></p>
+    <p class="muted small" id="storeNote"></p>
+  </section>
+</main>
+<footer>PawPage is a hackathon prototype. Payments are simulated. No data is taken from the live PetFinder.my site.</footer>
+<script type="module" src="js/create.js"></script>
+</body>
+</html>
