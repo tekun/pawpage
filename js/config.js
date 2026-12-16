@@ -31,5 +31,8 @@ export const LIMITS = {
   goalsMax: 6,
 };
 
+// Prototype: share texts and cards say payments are simulated. Set false only with a real, licensed payment provider.
+export const DEMO_MODE = true;
+
 // Worker persistence is optional. Set to e.g. 'https://pawpage.example.workers.dev' after deploying.
 export const API_BASE = '';

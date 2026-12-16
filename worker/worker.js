@@ -4,11 +4,13 @@
 //   GET  /api/pets/:id           read one page                     (1 KV read)
 //   POST /api/pets/:id/sponsor   record a SIMULATED gift            (1 KV read + 1 KV write)
 //   POST /api/pets/:id/verify    SIMULATED rescuer verification     (1 KV read + 1 KV write)
+//   POST /api/pets/:id/update    templated milestone update, owner only (1 KV read + 1 KV write)
 // KV free tier allows 1,000 writes/day, so every action is a single write to the pet's own key:
 // gifts are aggregated into the pet record, the duplicate-photo index lives in key metadata,
 // and rate limits live in memory.
 import { validatePet, validateGift, isPetId } from '../js/validate.js';
 import { applyGift } from '../js/campaign.js';
+import { validateUpdate, applyUpdate } from '../js/donorloop.js';
 import { findNearDuplicates } from '../js/ahash.js';
 import { randomId, sha256Hex, publicPet, indexEntry } from '../js/ids.js';
 import { LIMITS } from '../js/config.js';
@@ -125,6 +127,15 @@ export async function handle(req, env, now = Date.now()) {
     pet.updatedAt = now;
     await putPet(env, id, pet);
     return json({ ok: true, simulated: true, pet: publicPet(pet) }, 200, env);
+  }
+  if (action === 'update') {
+    const d = body.data || {};
+    if (typeof d.ownerKey !== 'string' || (await sha256Hex(d.ownerKey)) !== pet.ownerKeyHash) return json({ error: 'forbidden' }, 403, env);
+    const v = validateUpdate(d, pet);
+    if (!v.ok) return json({ error: 'invalid', details: v.errors }, 400, env);
+    const next = applyUpdate(pet, v.value, now);
+    await putPet(env, id, next);
+    return json({ ok: true, pet: publicPet(next) }, 200, env);
   }
   return json({ error: 'not found' }, 404, env);
 }

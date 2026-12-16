@@ -3,6 +3,7 @@
 //   worker - Cloudflare Worker + KV (worker/worker.js), when API_BASE is set in js/config.js
 import { validatePet, validateGift, isPetId } from './validate.js';
 import { applyGift } from './campaign.js';
+import { validateUpdate, applyUpdate } from './donorloop.js';
 import { findNearDuplicates } from './ahash.js';
 import { randomId, sha256Hex, publicPet, indexEntry } from './ids.js';
 import { DEMO_PETS } from './demo-pets.js';
@@ -65,6 +66,16 @@ export function localBackend(storage = globalThis.localStorage, now = () => Date
       save(pet);
       return { ok: true, simulated: true, pet: publicPet(pet) };
     },
+    /** Templated milestone update; only the page creator (owner key) can post. */
+    async postUpdate(id, ownerKey, input) {
+      const pet = read(K.pet(id), null);
+      if (!pet || (await sha256Hex(ownerKey || '')) !== pet.ownerKeyHash) fail(['only the page creator can post updates']);
+      const v = validateUpdate(input, pet);
+      if (!v.ok) fail(v.errors);
+      const next = applyUpdate(pet, v.value, now());
+      save(next);
+      return { ok: true, pet: publicPet(next) };
+    },
   };
 }
 
@@ -94,6 +105,7 @@ export function workerBackend(apiBase, fetchImpl = globalThis.fetch, storage = g
     sponsor: (id, gift) => call('POST', `/api/pets/${encodeURIComponent(id)}/sponsor`, gift),
     ownerKey(id) { try { return JSON.parse(storage?.getItem(K.owner(id))); } catch { return null; } },
     verify: (id, ownerKey, registration) => call('POST', `/api/pets/${encodeURIComponent(id)}/verify`, { ownerKey, registration }),
+    postUpdate: (id, ownerKey, input) => call('POST', `/api/pets/${encodeURIComponent(id)}/update`, { ownerKey, goalId: input.goalId, kind: input.kind }),
   };
 }
 

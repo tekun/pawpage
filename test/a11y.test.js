@@ -82,6 +82,31 @@ test('pet.html: sponsor page and checkout dialog are labelled; tabs follow the A
   assert.ok(doc.getElementById('paneQr').hidden);
 });
 
+test('pet.html donor loop: WhatsApp link, sponsor wall, owner posts a templated update', { skip }, async () => {
+  const { localBackend } = await import(new URL('js/store.js', SITE).href);
+  const { goodPet } = await import('./helpers.js');
+  const s = localBackend(storage);
+  const { id } = await s.createPet(goodPet());
+  await s.sponsor(id, { goalId: 'food', amountRM: 15, method: 'sim-qr', displayName: 'Siti Aminah' });
+  const doc = await loadPage('pet.html', `?id=${id}`);
+  assert.deepEqual(problems(doc), []);
+  const wa = doc.getElementById('waAsk');
+  assert.ok(wa.href.startsWith('https://wa.me/?text='));
+  assert.match(decodeURIComponent(wa.href), /RM120 still needed/);
+  assert.equal(wa.getAttribute('rel'), 'noopener');
+  assert.match(doc.querySelector('.wall').textContent, /Siti A\./);
+  assert.ok(!doc.body.textContent.includes('Aminah'));
+  const btns = doc.querySelectorAll('[data-update]');
+  assert.equal(btns.length, 2); // thanks + done for the funded food goal
+  btns[1].click();
+  await tick(60);
+  assert.ok(doc.getElementById('upDone'));
+  assert.match(doc.querySelector('.updates').textContent, /Mimi's food for the week is bought/);
+  assert.match(decodeURIComponent(doc.getElementById('waUpdate').href), /^https:\/\/wa\.me\/\?text=Good news: Mimi's food/);
+  assert.equal(doc.querySelectorAll('[data-update]').length, 1);
+  assert.deepEqual(problems(doc), []);
+});
+
 test('BM toggle: one dictionary, same keys, pages switch language', { skip }, async () => {
   const { DICT, setLang } = await import(new URL('js/i18n.js', SITE).href);
   assert.deepEqual(Object.keys(DICT.ms).sort(), Object.keys(DICT.en).sort());

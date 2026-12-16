@@ -12,6 +12,7 @@ Prices and limits were checked on 16 Dec 2026 against the Cloudflare pages liste
 | Static transfer | ~85 KB gzip on first visit (JS + CSS + HTML + model.json 60 KB gzip), cached after | measured from this repo: 286 KB raw, 84 KB gzip |
 | Shelters creating a page | 5% = 50 | 1 KV write each |
 | Simulated gifts | 20% of users = 200 | 1 KV write each (gift aggregated into the pet record) |
+| Milestone updates (templated, by the page creator) | at most 2 per funded goal; not counted in the ~250 below, it adds at most a few dozen | 1 KV write each |
 | Pet page reads from API | 2,000 | 1 KV read each |
 | List requests | 1,000 | served from a 60 s in-memory cache; at most 1 KV list per isolate per minute |
 | Stored data | up to ~370 KB per page with 3 photos (each photo capped at 120 KB) | text-only pages are ~3 KB |
@@ -33,6 +34,7 @@ So 1,000 users cost nothing. On the free tier, the write limit allows roughly 1,
 
 ## Why the store is designed this way
 
+- **WhatsApp sharing and the sponsor wall cost nothing:** the share text and `wa.me` link are built in the browser, and the wall is computed from the gifts already in the pet record.
 - **One write per action.** A gift updates the pet's own record (totals plus the last 50 gifts) instead of writing a separate gift key, so a gift costs 1 write, not 2–3.
 - **No writes for rate limiting.** The per-IP limit is kept in Worker memory (6 writes/min, 120 reads/min per IP per isolate). It is best effort. For a hard limit, use Cloudflare's Rate Limiting binding or Turnstile.
 - **The duplicate-photo index costs no writes.** Each pet's aHashes are stored in the KV key's metadata (< 1 KB) and read with `list`.

@@ -53,6 +53,11 @@ canvas.qr{width:200px;height:200px;display:block;margin:8px auto;image-rendering
 footer{max-width:760px;margin:24px auto;padding:0 16px 32px;color:var(--muted);font-size:13px}
 .steps{padding-left:20px}
 .sugg li{margin:6px 0}
+.wall{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#f3f4f6;color:#374151;border-radius:999px;padding:4px 10px;font-size:14px}
+.updates{padding-left:0;list-style:none}.updates li{margin:6px 0;color:var(--ink)}.updates li>span:first-child{color:var(--ok);font-weight:700}
+.post-update{border-top:1px solid var(--line);margin-top:8px}
+.btn.wa{background:#fff;color:#14532d;border:1px solid #14532d}
 [hidden]{display:none!important}
 
 /* Accessibility and small screens (360 px) */

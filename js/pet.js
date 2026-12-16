@@ -3,9 +3,10 @@ import { createStore } from './store.js';
 import { API_BASE, MATCH } from './config.js';
 import { totals, goalRemaining, suggestedGift } from './campaign.js';
 import { randomId } from './ids.js';
-import { mountLang, t } from './i18n.js';
+import { mountLang, t, getLang } from './i18n.js';
 import { $, esc, petImage, ageText, bar } from './ui.js';
-import { drawCard, CARD_W, CARD_H } from './card.js';
+import { drawCard, drawUpdateCard, CARD_W, CARD_H } from './card.js';
+import { sponsorWall, updateOptions, updateText, whatsappText, whatsappUrl } from './donorloop.js';
 
 mountLang();
 const store = createStore(API_BASE);
@@ -20,6 +21,26 @@ let opener = null;
 
 const goalName = (g) => t(`goal.${g.id}`) || g.label;
 const petName = () => pet.form.name || t('pt.thisPet');
+const pageUrl = (ref) => `${location.origin}${location.pathname}?id=${encodeURIComponent(pet.id)}${ref ? `&ref=${ref}` : ''}`;
+const waLink = (opts, id = '') => `<a class="btn secondary wa"${id ? ` id="${id}"` : ''} href="${esc(whatsappUrl(whatsappText(pet, opts, t)))}" target="_blank" rel="noopener" aria-label="${esc(t('wa.btnAria', { name: petName() }))}">${t('wa.btn')}</a>`;
+
+function wallHtml() {
+  const w = sponsorWall(pet);
+  if (!w.named.length && !w.anonymous) return '';
+  const chips = w.named.map((n) => `<li class="chip">${esc(n.name)}${n.gifts > 1 ? ` <span class="muted small">· ${t('wall.gifts', { n: n.gifts })}</span>` : ''}</li>`);
+  if (w.more) chips.push(`<li class="chip">${t('wall.more', { n: w.more })}</li>`);
+  if (w.anonymous) chips.push(`<li class="chip">${t('wall.anon', { n: w.anonymous })}</li>`);
+  return `<section class="card" aria-labelledby="wallTitle"><h2 class="h3" id="wallTitle">${t('wall.title')}</h2><ul class="wall">${chips.join('')}</ul><p class="muted small">${t('wall.note')}</p></section>`;
+}
+
+function updatesHtml(owner) {
+  const ups = (pet.updates || []).slice().reverse();
+  const opts = owner ? updateOptions(pet) : [];
+  if (!ups.length && !opts.length) return '';
+  const list = ups.length ? `<ul class="updates">${ups.map((u) => `<li><span aria-hidden="true">✓ </span>${esc(updateText(u, pet, t))} <span class="muted small">${esc(new Date(u.ts).toLocaleDateString(getLang() === 'ms' ? 'ms-MY' : 'en-MY'))}</span></li>`).join('')}</ul>` : '';
+  const post = opts.length ? `<div class="post-update"><h3 class="h3">${t('up.post')}</h3><p class="muted small">${t('up.postNote')}</p><div class="row">${opts.map((o) => `<button class="btn secondary" data-update="${esc(o.goalId)}:${o.kind}">${esc(t(`up.btn.${o.kind}`, { goal: goalName({ id: o.goalId }) }))}</button>`).join('')}</div><div id="upErr" class="error" role="alert"></div></div>` : '';
+  return `<section class="card" aria-labelledby="upTitle"><h2 class="h3" id="upTitle">${t('up.title')}</h2>${list}${post}</section>`;
+}
 
 async function init() {
   [model, pet] = await Promise.all([loadModel('model.json').catch(() => null), store.getPet(id)]);
@@ -50,6 +71,8 @@ function render(extraTop = '') {
     <div>${band ? `<span class="pill ${band.key}">${esc(t(`risk.${band.key}`))}</span>` : ''}${pet.synthetic ? `<span class="pill demo">${t('pt.synthetic')}</span>` : ''}${pet.rescuer?.verified ? `<span class="pill sim">✓ ${t('common.verified')}</span>` : `<span class="pill">${t('pt.notVerified')}</span>`}${pet.duplicateWarnings ? `<span class="pill mid">${t('pt.dup')}</span>` : ''}</div>
     <p class="muted">${species} · ${ageText(f.ageMonths)} · ${f.gender === 'group' ? t('pt.groupOf', { n: f.quantity }) : t(`g.${f.gender}`)} · ${t('pt.facts', { v: t(`yn.${f.vaccinated}`), s: t(`yn.${f.sterilised}`) })}</p>
     ${band ? `<p class="muted small">${t('pt.riskNote')}</p>` : ''}
+    <p>${waLink({ kind: 'ask', url: pageUrl() }, 'waAsk')}</p>
+    ${updatesHtml(owner)}
     <section class="card" aria-labelledby="storyTitle"><h2 class="h3" id="storyTitle">${t('pt.story')}</h2><p>${esc(f.description || t('pt.noStory')).replace(/\n/g, '<br>')}</p></section>
     <section class="card" aria-labelledby="goalsTitle">
       <h2 class="h3" id="goalsTitle">${t('pt.goals')}</h2>
@@ -66,6 +89,7 @@ function render(extraTop = '') {
       }).join('')}
       <p class="muted small">${t('prices.note')}</p>
     </section>
+    ${wallHtml()}
     ${gifts.length ? `<section class="card" aria-labelledby="recentTitle"><h2 class="h3" id="recentTitle">${t('pt.recent')}</h2><ul>${gifts.map((g) => `<li>${esc(t('pt.gave', {
       name: !g.name || g.name === 'A kind person' ? t('pt.anon') : g.name,
       a: g.amountRM,
@@ -81,6 +105,27 @@ function render(extraTop = '') {
 
   main.querySelectorAll('[data-sponsor]').forEach((b) => b.addEventListener('click', () => openCheckout(b.dataset.sponsor, b)));
   $('#verify')?.addEventListener('click', verify);
+  main.querySelectorAll('[data-update]').forEach((b) => b.addEventListener('click', () => postUpdate(b)));
+}
+
+async function postUpdate(btn) {
+  const [goalId, kind] = btn.dataset.update.split(':');
+  btn.disabled = true;
+  try {
+    pet = (await store.postUpdate(pet.id, store.ownerKey(pet.id), { goalId, kind })).pet;
+    const u = pet.updates[pet.updates.length - 1];
+    const text = updateText(u, pet, t);
+    render(`<section class="card" id="upDone" tabindex="-1" aria-labelledby="upDoneTitle"><h2 class="h3" id="upDoneTitle">${t('up.posted')}</h2>
+      <img class="sharecard" id="upCardImg" alt="${esc(t('up.cardAlt', { text }))}">
+      <div class="row"><a class="btn" id="upDl" download="pawpage-update-card.png">${t('up.card')}</a>${waLink({ kind: 'update', update: u, url: pageUrl() }, 'waUpdate')}</div></section>`);
+    $('#upDone').focus();
+    const blob = await makeCanvas((ctx, img) => drawUpdateCard(ctx, pet, img, u, t));
+    if (blob) { const url = URL.createObjectURL(blob); $('#upCardImg').src = url; $('#upDl').href = url; }
+  } catch (e) {
+    const err = $('#upErr');
+    if (err) err.textContent = (e.details || [e.message]).join('; ');
+    btn.disabled = false;
+  }
 }
 
 async function verify() {
@@ -159,12 +204,12 @@ $('#coPay').addEventListener('click', async () => {
     opener = null;
     $('#checkout').close();
     const ref = randomId(8);
-    const shareUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(pet.id)}&ref=${ref}`;
+    const shareUrl = pageUrl(ref);
     const gn = goalName(currentGoal);
     render(`<section class="card" id="thanks" tabindex="-1" aria-labelledby="thanksTitle"><h2 class="h3" id="thanksTitle">${t('ty.title')}</h2>
       <p>${esc(res.matchedRM ? t('ty.gaveMatched', { a: amountRM, goal: gn.toLowerCase(), m: res.matchedRM }) : t('ty.gave', { a: amountRM, goal: gn.toLowerCase() }))}</p>
       <img class="sharecard" id="cardImg" alt="${esc(t('ty.cardAlt', { name: petName(), goal: gn, a: amountRM }))}">
-      <div class="row"><a class="btn" id="dl" download="pawpage-sponsor-card.png">${t('ty.download')}</a><button class="btn secondary" id="share">${t('ty.share')}</button></div>
+      <div class="row"><a class="btn" id="dl" download="pawpage-sponsor-card.png">${t('ty.download')}</a>${waLink({ kind: 'gave', amountRM, goalId: currentGoal.id, url: shareUrl }, 'waGave')}<button class="btn secondary" id="share">${t('ty.share')}</button></div>
       <p class="muted small" id="shareMsg" role="status"></p></section>`);
     $('#thanks').focus();
     $('#thanks').scrollIntoView({ behavior: 'smooth' });
@@ -190,14 +235,16 @@ function loadImg(src) {
   return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 }
 
-/** 1080x1920 "I sponsored <name>" card for stories/status. */
-async function makeCard(amountRM, goalLabel) {
+/** Draw a 1080x1920 card (stories/status) and return it as a PNG blob, or null without canvas. */
+async function makeCanvas(draw) {
   const c = document.createElement('canvas'); c.width = CARD_W; c.height = CARD_H;
   const ctx = c.getContext('2d');
   if (!ctx) return null;
   const img = await loadImg(petImage(pet)).catch(() => null);
-  drawCard(ctx, pet, img, amountRM, goalLabel, t);
+  draw(ctx, img);
   return new Promise((res) => c.toBlob(res, 'image/png'));
 }
+/** "I sponsored <name>" card; shows the latest milestone update if there is one. */
+const makeCard = (amountRM, goalLabel) => makeCanvas((ctx, img) => drawCard(ctx, pet, img, amountRM, goalLabel, t));
 
 init().catch((e) => { main.innerHTML = `<p class="error" role="alert">${esc(t('pt.err', { e: e.message }))}</p>`; });

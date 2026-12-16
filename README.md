@@ -4,6 +4,7 @@ Fundraising pages for shelter pets that need help the most, built for the Kaggle
 
 - A small model, trained on the public PetFinder.my starter data, estimates which pets are likely to wait more than 100 days for adoption.
 - Those pets get a sponsor page with small, concrete goals (a week of food, a vaccine, sterilisation), a live progress bar and a shareable "I sponsored" card.
+- Donor loop: a WhatsApp share text prefilled in English or Bahasa Malaysia, a sponsor wall (first name + initial only), and templated milestone updates ("vaccination done") the rescuer posts once a goal is funded, with a 1080×1920 update card.
 - The model runs in the visitor's browser. There is no inference server.
 - Payments are simulated (sandbox only). No data is taken from the live PetFinder.my site.
 
@@ -27,10 +28,11 @@ Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --
 | `model.json` | LightGBM trees (from `ml/export_browser.py`) |
 | `js/i18n.js` | EN/BM text dictionary (BM is a draft, native review needed) |
 | `js/breeds.js` | breed choices from `breed_freq` (TODO: names from breed_labels.csv) |
-| `js/model.js` | features (same as `feats()` in Python) and tree scoring |
+| `js/model.js` | features (same as `feats()` in Python, incl. the EN/BM story keyword flags listed in `model.json`) and tree scoring |
 | `js/config.js` | illustrative goal prices (SPCA Selangor published fees; shelters replace them with their own vet invoice), 1:1 match, limits, `API_BASE` |
 | `js/store.js` | persistence: localStorage (default demo) or the Worker API |
 | `js/validate.js`, `js/campaign.js`, `js/ahash.js` | shared by browser and Worker: validation, gift maths, photo aHash |
+| `js/donorloop.js` | shared: sponsor wall names, milestone update templates and checks, WhatsApp text and `wa.me` link |
 | `worker/` | Cloudflare Worker + KV API and a `wrangler.toml` template (not deployed) |
 | `cost.md` | hosting cost per 1,000 users |
 
@@ -41,7 +43,7 @@ cd worker
 npx wrangler kv namespace create PETS   # put the id into wrangler.toml
 npx wrangler deploy
 ```
-Then set `API_BASE` in `js/config.js` to the Worker URL. Endpoints: `POST /api/pets`, `GET /api/pets`, `GET /api/pets/:id`, `POST /api/pets/:id/sponsor`, `POST /api/pets/:id/verify`. Each action uses one KV write. Free KV allows 1,000 writes per day.
+Then set `API_BASE` in `js/config.js` to the Worker URL. Endpoints: `POST /api/pets`, `GET /api/pets`, `GET /api/pets/:id`, `POST /api/pets/:id/sponsor`, `POST /api/pets/:id/verify`, `POST /api/pets/:id/update` (page creator only). Each action uses one KV write. Free KV allows 1,000 writes per day.
 
 ## Honesty notes
 
