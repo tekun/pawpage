@@ -1,0 +1,103 @@
+// PawPage persistence. Two backends with one interface:
+//   local  - localStorage in this browser (default; demo)
+//   worker - Cloudflare Worker + KV (worker/worker.js), when API_BASE is set in js/config.js
+import { validatePet, validateGift, isPetId } from './validate.js';
+import { applyGift } from './campaign.js';
+import { findNearDuplicates } from './ahash.js';
+import { randomId, sha256Hex, publicPet, indexEntry } from './ids.js';
+import { DEMO_PETS } from './demo-pets.js';
+
+const K = { pet: (id) => `pawpage:pet:${id}`, index: 'pawpage:index', owner: (id) => `pawpage:owner:${id}` };
+
+export function localBackend(storage = globalThis.localStorage, now = () => Date.now()) {
+  const read = (k, d) => { try { const v = storage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+  const write = (k, v) => storage.setItem(k, JSON.stringify(v));
+  const index = () => read(K.index, []);
+  const demo = (id) => DEMO_PETS.find((p) => p.id === id);
+  const save = (pet) => {
+    write(K.pet(pet.id), pet);
+    write(K.index, [...index().filter((e) => e.id !== pet.id), indexEntry(pet.id, pet)]);
+  };
+  const fail = (errors) => { const e = new Error(errors.join('; ')); e.details = errors; throw e; };
+
+  return {
+    kind: 'local',
+    async createPet(input) {
+      const v = validatePet(input);
+      if (!v.ok) fail(v.errors);
+      const entries = index().flatMap((e) => (e.h || []).map((hash) => ({ id: e.id, hash })));
+      const warnings = [];
+      v.value.photoHashes.forEach((h, i) => {
+        const matches = findNearDuplicates(h, entries);
+        if (matches.length) warnings.push({ photo: i, message: 'This photo looks very similar to one already on PawPage.', matches: matches.slice(0, 3) });
+      });
+      const id = randomId(10), ownerKey = randomId(24), t = now();
+      const pet = { id, ...v.value, createdAt: t, updatedAt: t, giftCount: 0, matchedRM: 0, gifts: [], rescuer: { verified: false }, duplicateWarnings: warnings.length, ownerKeyHash: await sha256Hex(ownerKey) };
+      try { save(pet); } catch { fail(['browser storage is full: use fewer or smaller photos']); }
+      write(K.owner(id), ownerKey);
+      return { id, ownerKey, warnings };
+    },
+    async getPet(id) {
+      if (!isPetId(id)) return null;
+      const p = read(K.pet(id), null) || demo(id);
+      return p ? publicPet(p) : null;
+    },
+    async listPets() {
+      const local = index().map((e) => read(K.pet(e.id), null)).filter(Boolean);
+      const ids = new Set(local.map((p) => p.id));
+      return [...local, ...DEMO_PETS.filter((p) => !ids.has(p.id))].map(publicPet);
+    },
+    async sponsor(id, gift) {
+      const pet = read(K.pet(id), null) || demo(id);
+      if (!pet) fail(['not found']);
+      const v = validateGift(gift, pet);
+      if (!v.ok) fail(v.errors);
+      const { pet: next, matched } = applyGift(pet, v.value, now());
+      save(next);
+      return { ok: true, simulated: true, matchedRM: matched, pet: publicPet(next) };
+    },
+    ownerKey(id) { return read(K.owner(id), null); },
+    async verify(id, ownerKey, registration) {
+      const pet = read(K.pet(id), null);
+      if (!pet || (await sha256Hex(ownerKey || '')) !== pet.ownerKeyHash) fail(['only the page creator can request verification']);
+      if (!/^[A-Za-z0-9][A-Za-z0-9 ./-]{3,40}$/.test(registration || '')) fail(['registration number required']);
+      pet.rescuer = { verified: 'simulated', registration: registration.trim(), at: now() };
+      save(pet);
+      return { ok: true, simulated: true, pet: publicPet(pet) };
+    },
+  };
+}
+
+export function workerBackend(apiBase, fetchImpl = globalThis.fetch, storage = globalThis.localStorage) {
+  const base = apiBase.replace(/\/+$/, '');
+  async function call(method, path, body) {
+    const res = await fetchImpl(`${base}${path}`, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error((data.details || [data.error || res.status]).join('; ')); e.status = res.status; e.details = data.details; throw e; }
+    return data;
+  }
+  return {
+    kind: 'worker',
+    async createPet(input) {
+      const v = validatePet(input); // same checks client-side for fast feedback
+      if (!v.ok) { const e = new Error(v.errors.join('; ')); e.details = v.errors; throw e; }
+      const r = await call('POST', '/api/pets', input);
+      storage?.setItem(K.owner(r.id), JSON.stringify(r.ownerKey));
+      return r;
+    },
+    async getPet(id) {
+      const d = DEMO_PETS.find((p) => p.id === id);
+      if (d) return publicPet(d);
+      try { return (await call('GET', `/api/pets/${encodeURIComponent(id)}`)).pet; } catch (e) { if (e.status === 404) return null; throw e; }
+    },
+    async listPets() { return [...(await call('GET', '/api/pets')).pets, ...DEMO_PETS.map(publicPet)]; },
+    sponsor: (id, gift) => call('POST', `/api/pets/${encodeURIComponent(id)}/sponsor`, gift),
+    ownerKey(id) { try { return JSON.parse(storage?.getItem(K.owner(id))); } catch { return null; } },
+    verify: (id, ownerKey, registration) => call('POST', `/api/pets/${encodeURIComponent(id)}/verify`, { ownerKey, registration }),
+  };
+}
+
+/** Choose a backend from config API_BASE (not from the URL, so links cannot point pages at another server). */
+export function createStore(apiBase = '') {
+  return apiBase ? workerBackend(apiBase) : localBackend();
+}
