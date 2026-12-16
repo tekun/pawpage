@@ -134,3 +134,14 @@ test('layout fits 360 px: no fixed widths over 360 px, one-column rule for small
     assert.match(html, /<meta name="viewport" content="width=device-width,initial-scale=1">/, page);
   }
 });
+
+test('about.html: accessible, and its numbers match model.json', { skip }, async () => {
+  const doc = await loadPage('about.html');
+  assert.deepEqual(problems(doc), []);
+  const m = JSON.parse(read('model.json'));
+  assert.equal(doc.querySelector('[data-fact=auc]').textContent, m.cv_auc.toFixed(3));
+  assert.equal(doc.querySelector('[data-fact=base]').textContent, `${Math.round(m.base_rate * 100)}%`);
+  assert.equal(doc.querySelector('[data-fact=trees]').textContent, String(m.trees.length));
+  const html = read('about.html');
+  for (const s of ['grouped by rescuer', 'Correlation, not cause', '2018–2019', 'Bias', 'Privacy', 'No money moves']) assert.ok(html.includes(s), s);
+});

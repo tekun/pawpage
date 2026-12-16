@@ -15,6 +15,7 @@ No build step. Serve the folder with any static server, for example `python -m h
 
 - `index.html`: five synthetic demo pets, sorted by estimated long-stay risk.
 - `create.html`: shelter form, then the risk estimate with up to 3 "what you could change" tips, then sponsor goals, then the page.
+- `about.html`: how the estimate works (CV AUC, base rate), limits, privacy and what is simulated.
 - `pet.html?id=…`: sponsor page, simulated checkout, a 1080×1920 "I sponsored" card, and the simulated rescuer-verification flow.
 
 Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --test` (Node 20+). `test/fixtures.json` holds 5 synthetic rows (no competition data) with features and probabilities computed in Python by `../ml/make_fixtures.py` using the same `feats()` code as training; the tests check the JS model returns the same values.
@@ -24,6 +25,8 @@ Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --
 | Path | What |
 |---|---|
 | `model.json` | LightGBM trees (from `ml/export_browser.py`) |
+| `js/i18n.js` | EN/BM text dictionary (BM is a draft, native review needed) |
+| `js/breeds.js` | breed choices from `breed_freq` (TODO: names from breed_labels.csv) |
 | `js/model.js` | features (same as `feats()` in Python) and tree scoring |
 | `js/config.js` | illustrative goal prices (SPCA Selangor published fees; shelters replace them with their own vet invoice), 1:1 match, limits, `API_BASE` |
 | `js/store.js` | persistence: localStorage (default demo) or the Worker API |

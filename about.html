@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title data-i18n="ab.title">About PawPage · how the estimate works</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Pets</a><a href="create.html" data-i18n="nav.shelters">For shelters</a><a href="about.html" aria-current="page" data-i18n="nav.about">About</a></nav></header>
+<main id="main">
+  <p class="notice" id="notTranslated" hidden></p>
+  <h1>How PawPage works</h1>
+  <p>PawPage helps shelters raise small, concrete amounts for the pets that are likely to wait longest for a home. This page explains the estimate, its limits, what happens to your data, and what is simulated in this demo.</p>
+
+  <section class="card" aria-labelledby="h-model">
+    <h2 class="h3" id="h-model">The long-stay estimate</h2>
+    <ul>
+      <li><strong>What it predicts:</strong> the chance that a listing like this one is <em>not</em> adopted within 100 days. In the training data, <span data-fact="base">28%</span> of listings ended that way (the base rate).</li>
+      <li><strong>Training data:</strong> about 15,000 public PetFinder.my listings from 2018–2019, released for the Kaggle "PetFinder.my Adoption Prediction" competition and used under its rules. PawPage does not take data from the live PetFinder.my site.</li>
+      <li><strong>Model:</strong> a small gradient-boosted tree model (LightGBM, <span data-fact="trees">300</span> trees) using only the fields in the shelter form: species, age, breed, gender, group size, size, fur, colours, health, vaccination, deworming, sterilisation, fee, number of photos and videos, story length and whether the pet has a name. It runs in your browser (about 220 KB); there is no prediction server.</li>
+      <li><strong>Accuracy:</strong> cross-validated AUC <span data-fact="auc">0.746</span>. The folds were grouped by rescuer, so the model was always tested on rescuers it had not seen. AUC 0.75 means the model ranks a long-stay listing above a quickly adopted one about 3 times out of 4. It is far from certain for any single pet.</li>
+      <li><strong>Tips:</strong> the "what you could change" list only uses factors a shelter controls (photos, story length, listing vaccination and sterilisation status, a name). Each number comes from re-running the model with that one detail changed.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-limits">
+    <h2 class="h3" id="h-limits">Limits</h2>
+    <ul>
+      <li><strong>Correlation, not cause.</strong> Listings with more photos were adopted faster on average, but adding photos does not guarantee a faster adoption. Shelters that post more photos may differ in other ways.</li>
+      <li><strong>Old data.</strong> The listings are from 2018–2019. Adoption patterns, prices and the site itself have changed since.</li>
+      <li><strong>Bias.</strong> The data covers one Malaysian site. It reflects past adopters' preferences (for example for young or light-coloured animals), and a "not adopted in 100 days" label also includes listings that were never updated. The estimate can repeat those patterns. It is used here to send help to pets that may wait longer, never to judge or hide any animal.</li>
+      <li><strong>Weaker for some groups.</strong> In our earlier baseline model, accuracy was lower for senior pets (AUC about 0.72) than overall. Treat estimates for unusual pets with extra care.</li>
+      <li><strong>Missing signals.</strong> The model does not look at the photos themselves or the words of the story, only at their number and length.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-privacy">
+    <h2 class="h3" id="h-privacy">Privacy</h2>
+    <ul>
+      <li>The estimate is computed in your browser. Nothing from the form is sent until you press "Create sponsor page".</li>
+      <li>In this demo, pages are saved only in your own browser (localStorage). With the optional server, a page stores what the shelter entered (pet details, story, up to 3 resized photos and goals), a small fingerprint (aHash) of each photo for duplicate warnings, and the names sponsors choose to show.</li>
+      <li>No accounts, cookies, analytics or advertising trackers. The server uses your IP address only in memory to limit abuse; it is not stored.</li>
+      <li>Do not put personal details such as phone numbers or addresses in the story.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-sim">
+    <h2 class="h3" id="h-sim">What is simulated</h2>
+    <ul>
+      <li><strong>Payments.</strong> The QR transfer and card screens are mock-ups. No money moves. In a live version a licensed payment provider would pay the shelter directly; PawPage would not hold donations.</li>
+      <li><strong>Matching.</strong> The 1:1 match by a "demo sponsor" is simulated. We use 1:1 because research on charitable matching found that larger ratios (2:1, 3:1) did not raise more (Karlan &amp; List, 2007).</li>
+      <li><strong>Rescuer verification.</strong> The "Verified rescuer (simulated)" badge is granted without a real check. A live version would review the shelter's registration and a recent vet invoice.</li>
+      <li><strong>Prices.</strong> Goal amounts are illustrative, based on SPCA Selangor published fees (sterilisation RM120 cat / RM180 dog, vaccination RM50, deworming RM5). Each shelter replaces them with its own vet invoice, and medical goals require an invoice reference.</li>
+      <li><strong>Demo pets.</strong> The five pets on the front page are synthetic profiles, not real animals.</li>
+    </ul>
+  </section>
+  <p><a href="index.html#pets" data-i18n="pt.back">← All pets</a></p>
+</main>
+<footer><p data-i18n="footer.main">PawPage is a hackathon prototype. No data is taken from the live PetFinder.my site. Payments are simulated.</p><p><a href="cost.md">cost.md</a></p></footer>
+<script type="module" src="js/about.js"></script>
+</body>
+</html>
