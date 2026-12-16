@@ -73,7 +73,7 @@ function render(extraTop = '') {
     ${band ? `<p class="muted small">${t('pt.riskNote')}</p>` : ''}
     <p>${waLink({ kind: 'ask', url: pageUrl() }, 'waAsk')}</p>
     ${updatesHtml(owner)}
-    <section class="card" aria-labelledby="storyTitle"><h2 class="h3" id="storyTitle">${t('pt.story')}</h2><p>${esc(f.description || t('pt.noStory')).replace(/\n/g, '<br>')}</p></section>
+    <section class="card" aria-labelledby="storyTitle"><h2 class="h3" id="storyTitle">${t('pt.story')}</h2><p${f.description && String(pet.id || '').startsWith('demo') ? ' lang="en"' : ''}>${esc(f.description || t('pt.noStory')).replace(/\n/g, '<br>')}</p></section>
     <section class="card" aria-labelledby="goalsTitle">
       <h2 class="h3" id="goalsTitle">${t('pt.goals')}</h2>
       <p><strong>${t('common.raised', tt)}</strong> · ${sponsorsLine}</p>
