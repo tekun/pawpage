@@ -3,7 +3,8 @@ import { createStore } from './store.js';
 import { API_BASE, GOAL_TEMPLATES, LIMITS } from './config.js';
 import { imageToAHash } from './ahash.js';
 import { mountLang, t } from './i18n.js';
-import { $, esc, pct, BREEDS, COLORS } from './ui.js';
+import { $, esc, pct, COLORS } from './ui.js';
+import { breedOptions } from './breeds.js';
 
 mountLang();
 const store = createStore(API_BASE);
@@ -11,9 +12,11 @@ const modelP = loadModel('model.json');
 const form = $('#pet');
 let photos = []; // { dataUrl, hash }
 
-function fillBreeds() {
+async function fillBreeds() {
   const sp = $('#species').value;
-  $('#breed1').innerHTML = BREEDS[sp].map(([id, label]) => `<option value="${id ?? ''}">${esc(label)}</option>`).join('');
+  const { breedFreq } = await modelP;
+  const label = (b) => (b.mixed ? t('breed.mixed') : b.other ? t('breed.other') : b.name ?? t('breed.id', { id: b.id }));
+  $('#breed1').innerHTML = breedOptions(breedFreq, sp).map((b) => `<option value="${b.id ?? ''}">${esc(label(b))}</option>`).join('');
 }
 const colorOpts = (none) => (none ? `<option value="0">${t('color.0')}</option>` : '') + COLORS.map(([id]) => `<option value="${id}">${t(`color.${id}`)}</option>`).join('');
 $('#color1').innerHTML = colorOpts(false);

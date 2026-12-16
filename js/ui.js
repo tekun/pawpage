@@ -4,11 +4,6 @@ export const $ = (s, root = document) => root.querySelector(s);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const pct = (p) => `${Math.round(p * 100)}%`;
 
-// Common PetFinder breed ids (from the public competition data). Anything else counts as "other" (frequency 0).
-export const BREEDS = {
-  dog: [[307, 'Mixed breed'], [null, 'Other / pure breed']],
-  cat: [[266, 'Domestic short hair'], [265, 'Domestic medium hair'], [264, 'Domestic long hair'], [299, 'Tabby'], [null, 'Other / pure breed']],
-};
 export const COLORS = [[1, 'Black', '#2b2b2b'], [2, 'Brown', '#8b5a2b'], [3, 'Golden', '#d9a441'], [4, 'Yellow', '#e8c95a'], [5, 'Cream', '#efdfbf'], [6, 'Gray', '#9ca3af'], [7, 'White', '#f8f8f8']];
 
 export function ageText(m) {
