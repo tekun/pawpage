@@ -66,7 +66,7 @@ test('WhatsApp text: EN and BM, amount left, link, demo note; wa.me link is enco
   const a = whatsappText(p, { kind: 'ask', url }, en);
   assert.equal(a, 'Mimi is waiting at a shelter and needs food for one week: RM15 still needed (RM40 of RM135 raised). Even RM5 helps. (PawPage demo: payments are simulated) ' + url);
   const b = whatsappText(p, { kind: 'ask', url }, ms);
-  assert.match(b, /^Mimi sedang menunggu di rumah perlindungan dan perlukan makanan untuk seminggu: RM15 lagi diperlukan/);
+  assert.match(b, /^Mimi sedang menunggu di pusat perlindungan dan memerlukan makanan untuk seminggu: RM15 lagi diperlukan/);
   assert.match(b, /bayaran simulasi/);
   assert.ok(b.endsWith(url));
   const g = whatsappText(p, { kind: 'gave', amountRM: 20, goalId: 'sterilise', url }, en);
