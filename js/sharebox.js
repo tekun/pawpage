@@ -1,6 +1,6 @@
 // "Send it" box for a page that exists only in this browser: WhatsApp link, clear picture card, text for adoption sites.
 // Used right after a page is made (create.js) and on the page itself (pet.js).
-import { buildShareLink, PHOTO_SIDE_MAX, scrubName } from './sharelink.js';
+import { buildShareLink, scrubName } from './sharelink.js';
 import { whatsappText, whatsappUrl } from './donorloop.js';
 import { drawPetCard, CARD_W, CARD_H } from './card.js';
 import { listingText } from './listing.js';
@@ -21,7 +21,7 @@ export async function makeCanvas(pet, draw) {
   return new Promise((res) => c.toBlob(res, 'image/png'));
 }
 
-/** Small versions of the first photo, best first. Redrawn on a canvas, so camera data such as location is not kept. */
+/** Small versions of the first photo (32 px: on a real phone a 48 px preview made the link fill the whole chat), best first. Redrawn on a canvas, so camera data such as location is not kept. */
 export async function smallPhotos(pet) {
   if (!pet.photos?.[0]) return [];
   const c = document.createElement('canvas');
@@ -30,7 +30,7 @@ export async function smallPhotos(pet) {
   const img = await loadImg(pet.photos[0]).catch(() => null);
   if (!img) return [];
   const out = [];
-  for (const [max, q] of [[PHOTO_SIDE_MAX, 0.6], [40, 0.4], [32, 0.3]]) {
+  for (const [max, q] of [[32, 0.3], [32, 0.15], [24, 0.2]]) {
     const s = Math.min(1, max / Math.max(img.width, img.height));
     c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
     ctx.drawImage(img, 0, 0, c.width, c.height);
