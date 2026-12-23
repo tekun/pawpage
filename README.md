@@ -1,21 +1,23 @@
 # PawPage
 
-Fundraising pages for shelter pets that need help the most, built for the Kaggle "PetFinder.my - AI Fur Good" hackathon.
+A help page and picture card for people caring for one rescued cat or dog, to send on WhatsApp. Built for the Kaggle "PetFinder.my - AI Fur Good" hackathon.
 
 - A small model, trained on the public PetFinder.my starter data, estimates which pets are likely to wait more than 100 days for adoption.
-- Those pets get a sponsor page with small, concrete goals (a week of food, a vaccine, sterilisation), a live progress bar and a shareable "I sponsored" card.
+- A separate demo shows how sponsoring could work: a page with small, concrete goals (a week of food, a vaccine, sterilisation), a live progress bar and a shareable "I sponsored" card.
 - Donor loop: a WhatsApp share text prefilled in English or Bahasa Malaysia, a sponsor wall (first name + initial only), and templated milestone updates ("vaccination done") the rescuer posts once a goal is funded, with a 1080×1920 update card.
 - The model runs in the visitor's browser. There is no inference server.
 - Payments are simulated (sandbox only). No data is taken from the live PetFinder.my site.
 
-Status: working prototype (December 2026). Static site live on GitHub Pages; the Cloudflare Worker API is written and tested but not deployed.
+Status: working prototype (December 2026). Static site live on GitHub Pages; the Cloudflare Worker API is written and tested only in Node, with a fake KV store; it has never been deployed.
 
 ## Run locally
 
 No build step. Serve the folder with any static server, for example `python -m http.server 8080`, then open http://localhost:8080. (Opening the files directly with `file://` does not work, because ES modules and `fetch('model.json')` need HTTP.)
 
-- `index.html`: five synthetic demo pets, sorted by estimated long-stay risk.
-- `create.html`: shelter form, then the risk estimate with up to 3 "what you could change" tips, then sponsor goals, then the page.
+- `index.html`: public list (five synthetic demo pets plus pages made in this browser), newest first, then by name. No score, no risk label.
+- `create.html`: six questions, what the pet needs, then the page, the WhatsApp link, the picture card and a text for adoption sites. The estimate is optional and shows no percentage until four more questions are answered (`../ml/quickform_v5.py`).
+- `fund.html`: list for sponsor funds, the only list sorted by the estimate.
+- `shared.html#…`: a page opened from a share link. The data is in the URL fragment; always labelled not verified, no payment. "Ask the sender" opens WhatsApp with a question ready; the link holds no phone number, so the reader picks the chat.
 - `about.html`: how the estimate works (CV AUC, base rate), limits, privacy and what is simulated.
 - `pet.html?id=…`: sponsor page, simulated checkout, a 1080×1920 "I sponsored" card, and the simulated rescuer-verification flow.
 
@@ -29,6 +31,10 @@ Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --
 | `js/i18n.js` | EN/BM text dictionary (BM is a draft, native review needed) |
 | `js/breeds.js` | breed choices from `breed_freq` (TODO: names from breed_labels.csv) |
 | `js/model.js` | features (same as `feats()` in Python, incl. the EN/BM story keyword flags listed in `model.json`) and tree scoring |
+| `js/sharelink.js`, `js/shared.js` | share links without a server: write, strict read, text scrubbing; the page that shows them (textContent only, strict CSP) |
+| `js/sharebox.js`, `js/listing.js` | the "send it" box (link, picture card); text for adoption sites and the question to the sender |
+| `js/order.js`, `js/fund.js` | public order (never uses the score); list for sponsor funds |
+| `js/sizecalib.js` | optional correction by rescuer size (tested in `ml/size_calib.py`; `model.json` unchanged) |
 | `js/config.js` | illustrative goal prices (SPCA Selangor published fees; shelters replace them with their own vet invoice), 1:1 match, limits, `API_BASE` |
 | `js/store.js` | persistence: localStorage (default demo) or the Worker API |
 | `js/validate.js`, `js/campaign.js`, `js/ahash.js` | shared by browser and Worker: validation, gift maths, photo aHash |
@@ -47,5 +53,5 @@ Then set `API_BASE` in `js/config.js` to the Worker URL. Endpoints: `POST /api/p
 
 ## Honesty notes
 
-- Long-stay risk is an estimate from historical public listings (2018–19), not a judgement of any animal. Tips are limited to presentation factors the shelter controls and show correlation, not causation.
+- Long-stay risk is an estimate from historical public listings (before 2019), not a judgement of any animal. Changes are shown whether they lower or raise the estimate; vaccination, deworming and sterilisation are never tips. Correlation, not causation.
 - Demo pets are synthetic. Payments, matching and rescuer verification are simulated and labelled as such.

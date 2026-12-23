@@ -14,6 +14,7 @@ import { validateUpdate, applyUpdate } from '../js/donorloop.js';
 import { findNearDuplicates } from '../js/ahash.js';
 import { randomId, sha256Hex, publicPet, indexEntry } from '../js/ids.js';
 import { LIMITS } from '../js/config.js';
+import { nameRefused } from '../js/sharelink.js';
 import { createRateLimiter } from './ratelimit.js';
 
 const writeLimiter = createRateLimiter({ limit: 6, windowMs: 60_000 });
@@ -21,7 +22,7 @@ const readLimiter = createRateLimiter({ limit: 120, windowMs: 60_000 });
 let indexCache = { at: 0, entries: null };
 
 function json(body, status = 200, env = {}, extra = {}) {
-  return new Response(JSON.stringify(body), {
+  return new Response(status === 204 ? null : JSON.stringify(body), { // 204 may not have a body
     status,
     headers: {
       'content-type': 'application/json; charset=utf-8',
@@ -95,6 +96,7 @@ export async function handle(req, env, now = Date.now()) {
   if (!id) {
     const v = validatePet(body.data);
     if (!v.ok) return json({ error: 'invalid', details: v.errors }, 400, env);
+    if (nameRefused(v.value.form.name)) return json({ error: 'invalid', details: ['name must not claim a check, an organisation or an amount of money'] }, 400, env);
     const entries = await loadIndex(env, now);
     const warnings = [];
     v.value.photoHashes.forEach((h, i) => {

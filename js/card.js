@@ -1,6 +1,7 @@
 // Draws the 1080x1920 "I sponsored <name>" share card on any 2D canvas context.
 import { totals } from './campaign.js';
 import { DICT } from './i18n.js';
+import { scrubName } from './sharelink.js';
 import { latestUpdate, updateText, sponsorWall } from './donorloop.js';
 
 export const CARD_W = 1080, CARD_H = 1920;
@@ -54,6 +55,38 @@ function footer(ctx, t) {
   ctx.textAlign = 'center';
   ctx.font = '600 44px system-ui, sans-serif'; ctx.fillStyle = '#7c2d12'; ctx.fillText(t('card.help'), CARD_W / 2, CARD_H - 130);
   ctx.font = '400 32px system-ui, sans-serif'; ctx.fillStyle = '#666'; ctx.fillText(t('card.demo'), CARD_W / 2, CARD_H - 64);
+}
+
+/**
+ * 1080x1920 picture card of a pet page: big clear photo, name, what is needed, who to ask. Sent in the same chat as the
+ * link, whose own photo is tiny and blurred. Makes no claim of verification.
+ */
+export function drawPetCard(ctx, pet, img, t = enT) {
+  const W = CARD_W, H = CARD_H, PH = 1000;
+  const f = pet.form;
+  ctx.fillStyle = '#fbf7f2'; ctx.fillRect(0, 0, W, H);
+  if (img) {
+    const s = Math.max(W / img.width, PH / img.height);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, PH); ctx.clip();
+    ctx.drawImage(img, (W - img.width * s) / 2, (PH - img.height * s) / 2, img.width * s, img.height * s);
+    ctx.restore();
+  }
+  ctx.fillStyle = '#c2410c'; ctx.fillRect(0, PH, W, 12);
+  ctx.textAlign = 'center';
+  const name = scrubName(f.name) || t('card.pet'), long = name.length > 16;
+  ctx.fillStyle = '#222'; ctx.font = `800 ${long ? 68 : 100}px system-ui, sans-serif`;
+  let y = wrap(ctx, name, W / 2, PH + (long ? 100 : 125), 980, long ? 76 : 104);
+  ctx.font = '500 44px system-ui, sans-serif'; ctx.fillStyle = '#444';
+  const years = Math.floor(f.ageMonths / 12);
+  const age = f.ageMonths < 12 ? t(f.ageMonths === 1 ? 'age.month' : 'age.months', { n: f.ageMonths }) : t(years === 1 ? 'age.year' : 'age.years', { n: years });
+  ctx.fillText([t(f.species === 'cat' ? 'common.cat' : 'common.dog'), age, f.gender === 'group' ? t('pt.groupOf', { n: f.quantity }) : t(`g.${f.gender}`)].join(' · '), W / 2, y - 20);
+  y += 65;
+  ctx.font = '700 46px system-ui, sans-serif'; ctx.fillStyle = '#7c2d12'; ctx.fillText(t('card.needs'), W / 2, y);
+  y += 72;
+  ctx.font = '700 54px system-ui, sans-serif'; ctx.fillStyle = '#222';
+  for (const g of pet.goals) { ctx.fillText(`${t(`goal.${g.id}`)} · RM${g.amountRM}`, W / 2, y); y += 70; }
+  ctx.font = '600 42px system-ui, sans-serif'; ctx.fillStyle = '#7c2d12'; ctx.fillText(t('card.reply'), W / 2, H - 150);
+  ctx.font = '600 36px system-ui, sans-serif'; ctx.fillStyle = '#92400e'; ctx.fillText(`${t('sh.pill')} · ${t('card.demoOnly')}`, W / 2, H - 80);
 }
 
 /** 1080x1920 milestone card the rescuer shares after posting an update: update text + sponsor first names. */

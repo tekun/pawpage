@@ -3,31 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n="idx.title">PawPage: sponsor the shelter pets who wait the longest</title>
+<title data-i18n="idx.title">PawPage: a WhatsApp help page for one rescued pet</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
-<meta name="description" content="Small, concrete sponsor goals for shelter pets that are likely to wait longest for adoption.">
+<meta name="description" content="For people caring for one rescued cat or dog: make a page and a picture card, send them on WhatsApp, get replies in the chat.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Pets</a><a href="create.html" data-i18n="nav.shelters">For shelters</a><a href="about.html" data-i18n="nav.about">About</a></nav></header>
+<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Examples</a><a href="create.html" data-i18n="nav.shelters">Make a page</a><a href="about.html" data-i18n="nav.about">About</a></nav></header>
 <main id="main">
-  <h1 data-i18n="idx.h1">Help the pets who wait the longest</h1>
-  <p data-i18n="idx.lead">Some shelter pets wait months for a home: older animals, dark-coated dogs, pets with few photos. PawPage gives each of them a page with small, concrete goals, such as a week of food or a vaccination, and a card you can share after you help.</p>
+  <p class="kicker" data-i18n="idx.who">For people with one rescue, not big organisations</p>
+  <h1 data-i18n="idx.h1">Caring for one rescued cat or dog? Ask for help with one link.</h1>
+  <p data-i18n="idx.lead">Say who your pet is and what it needs. PawPage makes a page and a picture card to send on WhatsApp. People you know reply to you in the chat.</p>
   <div class="row">
-    <a class="btn" href="#pets" data-i18n="idx.see">See pets</a>
-    <a class="btn secondary" href="create.html" data-i18n="idx.shelter">I run a shelter</a>
+    <a class="btn" href="create.html" data-i18n="idx.shelter">Make my pet's page</a>
+    <a class="btn secondary" id="exampleLink" href="shared.html#p1.dHY2xbgIxEAV_5Wlr6wSJoHBLRU2JKBy8h634di_2crlTlH9HuBlp9KR5fyTk6aSTGjlq5PeOAvnPo6NHl5_OhfyHI-u8d0bydJaFxTiC1zDNhQecMepTInoQwqHCEmMK9ZttwCVtCIYx12buvQgWrhvGmlli2fCbLWFm7bFLYrTCPDeoYNqgJaKlXA1BInJD4VAlywOmeDbuXyWbccWXrgM5WsnvHCn563XvDrvb7f8F.-.1ttfhib" data-i18n="idx.see">See what they receive</a>
   </div>
+  <p class="muted small" data-i18n="idx.free">Free. No account. No payment goes through PawPage. English and Bahasa Malaysia.</p>
+  <figure class="chat">
+    <figcaption class="muted small" data-i18n="idx.exCap">Invented example: the cat and both messages are made up</figcaption>
+    <div class="bubble out"><img src="img/comot.svg" width="400" height="300" alt=""><p data-i18n="idx.exMsg">I'm looking after Comot, a rescued cat. Vaccination RM50 still needed.</p><p class="linkline" data-i18n="idx.exLink">Page link: story, needs, “not verified” label</p></div>
+    <div class="bubble in"><p data-i18n="idx.exReply">I can help with the vaccination. Can you send me the vet quote?</p></div>
+  </figure>
   <section class="card" aria-labelledby="howTitle">
     <h2 id="howTitle" class="h3" data-i18n="idx.how">How it works</h2>
     <ol class="steps">
-      <li data-i18n="idx.how1">A shelter fills in a short form. A small model in your browser estimates how likely a pet is to wait more than 100 days, based on past public listings.</li>
-      <li data-i18n="idx.how2">The shelter gets tips on what it can change (photos, a fuller story) and sets goals priced from its own vet invoices.</li>
-      <li data-i18n="idx.how3">Sponsors give to a single goal and see the bar move. Payments in this demo are simulated.</li>
+      <li data-i18n="idx.how1">Answer six short questions: cat or dog, name, age, gender, photo, story. More details are optional.</li>
+      <li data-i18n="idx.how2">Tick what your pet needs, such as food or a vaccination, with the price from your vet.</li>
+      <li data-i18n="idx.how3">Send the link and the picture card. The page has an “Ask the sender” button, so people can reply to you on WhatsApp.</li>
     </ol>
   </section>
-  <h2 id="pets" data-i18n="idx.listTitle">Pets that may wait longest</h2>
-  <p class="muted" data-i18n="idx.listNote">Sorted by estimated long-stay risk, highest first. The estimate comes from historical listings. It is not a judgement of any pet.</p>
+  <section class="card" aria-labelledby="whyTitle">
+    <h2 id="whyTitle" class="h3" data-i18n="idx.whyTitle">Why one pet?</h2>
+    <p data-i18n="idx.why">In 14,993 public PetFinder.my listings released for a Kaggle competition, 68% of rescuers had just one listing. 44% of those listings were not adopted within 100 days, against 23% of all the others. This is a pattern in old data, not proof of the cause.</p>
+  </section>
+  <h2 id="pets" data-i18n="idx.listTitle">Your pages and five invented examples</h2>
+  <p class="muted" data-i18n="idx.listNote">Newest page first, then by name. The order does not use any score, and no pet is hidden.</p>
   <div id="list" class="petlist" aria-live="polite" aria-busy="true"><p class="muted" data-i18n="common.loading">Loading…</p></div>
   <p class="muted small" data-i18n="idx.synth">The five demo profiles are synthetic, written for this demo. They are not real animals and not PetFinder.my listings.</p>
 </main>

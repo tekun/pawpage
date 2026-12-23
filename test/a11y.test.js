@@ -186,6 +186,7 @@ test('create.html: goal errors are in the reader language, mark the field invali
     const doc = await loadPage('create.html');
     doc.getElementById('pet').dispatchEvent(new doc.defaultView.Event('submit', { cancelable: true }));
     await tick(80);
+    doc.getElementById('g-vaccine-on').click(); // v5: medical needs are no longer ticked in advance
     doc.getElementById('g-food-amt').value = '0';
     doc.getElementById('create').click();
     await tick(80);

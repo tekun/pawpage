@@ -3,83 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title data-i18n="cr.title">Create a sponsor page · PawPage</title>
+<title data-i18n="cr.title">Make a page for your rescued pet · PawPage</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🐾%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Pets</a><a href="create.html" aria-current="page" data-i18n="nav.shelters">For shelters</a><a href="about.html" data-i18n="nav.about">About</a></nav></header>
+<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Examples</a><a href="create.html" aria-current="page" data-i18n="nav.shelters">Make a page</a><a href="about.html" data-i18n="nav.about">About</a></nav></header>
 <main id="main">
-  <h1 data-i18n="cr.h1">Create a sponsor page</h1>
-  <p class="muted" data-i18n="cr.intro">For shelters and rescuers. The estimate runs in this browser; nothing is sent until you create the page.</p>
+  <h1 data-i18n="cr.h1">Make a page for your rescued pet</h1>
+  <p class="muted" data-i18n="cr.intro">For anyone caring for a rescued cat or dog. No account. Everything stays in this browser until you copy the link or tap the WhatsApp button. WhatsApp can receive the page as soon as you tap, before you press send.</p>
+  <p id="jsWait" class="notice jswait">This form is not ready yet. If this message stays, open this page in Chrome or Safari. <span lang="ms">/ Borang ini belum sedia. Jika mesej ini kekal, buka halaman ini dalam Chrome atau Safari.</span></p>
   <form id="pet" class="card" novalidate>
-    <fieldset>
-      <legend class="h3" data-i18n="cr.about">About the pet</legend>
-      <div class="row">
-        <div><label for="name" data-i18n="cr.name">Name</label><input id="name" maxlength="40" autocomplete="off" placeholder="e.g. Bobo" data-i18n-ph="cr.namePh"></div>
-        <div><label for="species" data-i18n="cr.species">Species</label><select id="species"><option value="dog" data-i18n="common.dog">Dog</option><option value="cat" data-i18n="common.cat">Cat</option></select></div>
-      </div>
-      <div class="row">
-        <div><label for="ageMonths" data-i18n="cr.age">Age (months)</label><input id="ageMonths" type="number" inputmode="numeric" min="0" max="300" value="12" required></div>
-        <div><label for="breed1" data-i18n="cr.breed">Breed</label><select id="breed1"></select></div>
-        <div><label for="gender" data-i18n="cr.gender">Gender</label><select id="gender"><option value="male" data-i18n="cr.male">Male</option><option value="female" data-i18n="cr.female">Female</option><option value="group" data-i18n="cr.group">Group (2 or more)</option></select></div>
-      </div>
-      <div class="row">
-        <div id="qtyWrap" hidden><label for="quantity" data-i18n="cr.qty">How many in the group</label><input id="quantity" type="number" inputmode="numeric" min="1" max="20" value="1"></div>
-        <div><label for="size" data-i18n="cr.size">Size when grown</label><select id="size"><option value="1" data-i18n="cr.small">Small</option><option value="2" selected data-i18n="cr.medium">Medium</option><option value="3" data-i18n="cr.large">Large</option><option value="4" data-i18n="cr.xl">Extra large</option></select></div>
-        <div><label for="fur" data-i18n="cr.fur">Fur length</label><select id="fur"><option value="1" data-i18n="cr.short">Short</option><option value="2" data-i18n="cr.medium">Medium</option><option value="3" data-i18n="cr.long">Long</option></select></div>
-      </div>
-      <div class="row">
-        <div><label for="color1" data-i18n="cr.c1">Main colour</label><select id="color1"></select></div>
-        <div><label for="color2" data-i18n="cr.c2">Second colour</label><select id="color2"></select></div>
-        <div><label for="color3" data-i18n="cr.c3">Third colour</label><select id="color3"></select></div>
-      </div>
-      <div class="row">
-        <div><label for="vaccinated" data-i18n="cr.vac">Vaccinated</label><select id="vaccinated"><option value="yes" data-i18n="cr.yes">Yes</option><option value="no" data-i18n="cr.no">No</option><option value="unsure" selected data-i18n="cr.unsure">Not sure</option></select></div>
-        <div><label for="dewormed" data-i18n="cr.dew">Dewormed</label><select id="dewormed"><option value="yes" data-i18n="cr.yes">Yes</option><option value="no" data-i18n="cr.no">No</option><option value="unsure" selected data-i18n="cr.unsure">Not sure</option></select></div>
-        <div><label for="sterilised" data-i18n="cr.ste">Sterilised</label><select id="sterilised"><option value="yes" data-i18n="cr.yes">Yes</option><option value="no" data-i18n="cr.no">No</option><option value="unsure" selected data-i18n="cr.unsure">Not sure</option></select></div>
-      </div>
-      <div class="row">
-        <div><label for="health" data-i18n="cr.health">Health</label><select id="health"><option value="1" data-i18n="cr.healthy">Healthy</option><option value="2" data-i18n="cr.minor">Minor injury</option><option value="3" data-i18n="cr.serious">Serious injury</option></select></div>
-        <div><label for="fee" data-i18n="cr.fee">Adoption fee (RM)</label><input id="fee" type="number" inputmode="numeric" min="0" max="3000" value="0"></div>
-        <div><label for="photoCount" data-i18n="cr.photoCount">Photos in the adoption listing</label><input id="photoCount" type="number" inputmode="numeric" min="0" max="30" value="1"></div>
-      </div>
-      <label for="description" data-i18n="cr.story">Story</label>
-      <textarea id="description" maxlength="3000" aria-describedby="wordsLine" placeholder="Who is this pet? Personality, how they were found, what kind of home suits them." data-i18n-ph="cr.storyPh"></textarea>
-      <div class="muted small" id="wordsLine"><span id="words">0</span> <span data-i18n="cr.words">words</span></div>
-      <label for="photos" data-i18n="cr.photos">Photos for the sponsor page (up to 3)</label>
+      <h2 class="h3" data-i18n="cr.about">1. Your pet</h2>
+      <select id="species" hidden aria-label="Species" data-i18n-aria="cr.species"><option value="dog" data-i18n="common.dog">Dog</option><option value="cat" data-i18n="common.cat">Cat</option></select>
+      <fieldset class="seg" data-for="species"><legend data-i18n="cr.species">Species</legend>
+        <label><input type="radio" name="speciesR" value="dog" checked><span data-i18n="common.dog">Dog</span></label>
+        <label><input type="radio" name="speciesR" value="cat"><span data-i18n="common.cat">Cat</span></label>
+      </fieldset>
+      <label for="name" data-i18n="cr.name">Name</label><input id="name" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="e.g. Bobo" data-i18n-ph="cr.namePh">
+      <label for="ageMonths" data-i18n="cr.age">Age (months)</label><input id="ageMonths" type="number" inputmode="numeric" enterkeyhint="next" min="0" max="300" value="12" required aria-describedby="ageHint">
+      <div class="chips" id="ageChips" role="group" aria-label="Quick age" data-i18n-aria="cr.ageQuick"></div>
+      <div class="muted small" id="ageHint" aria-live="polite"></div>
+      <select id="gender" hidden aria-label="Gender" data-i18n-aria="cr.gender"><option value="male" data-i18n="cr.male">Male</option><option value="female" data-i18n="cr.female">Female</option><option value="group" data-i18n="cr.group">Group (2 or more)</option></select>
+      <fieldset class="seg" data-for="gender"><legend data-i18n="cr.gender">Gender</legend>
+        <label><input type="radio" name="genderR" value="male" checked><span data-i18n="cr.male">Male</span></label>
+        <label><input type="radio" name="genderR" value="female"><span data-i18n="cr.female">Female</span></label>
+        <label><input type="radio" name="genderR" value="group"><span data-i18n="cr.group">Group (2 or more)</span></label>
+      </fieldset>
+      <div id="qtyWrap" hidden><label for="quantity" data-i18n="cr.qty">How many in the group</label><input id="quantity" type="number" inputmode="numeric" min="1" max="20" value="1"></div>
+      <label for="photos" data-i18n="cr.photos">Photo (up to 3; the first one goes on the card)</label>
       <input id="photos" type="file" accept="image/*" multiple aria-describedby="photosNote">
       <div id="thumbs" class="thumbs" aria-live="polite"></div>
-      <p class="muted small" id="photosNote" data-i18n="cr.photosNote">Photos are resized in your browser. A small fingerprint (aHash) of each photo is kept to warn about photos that were already used on PawPage.</p>
-    </fieldset>
-    <button class="btn" id="estimate" type="submit" data-i18n="cr.estimate">Estimate long-stay risk</button>
+      <label for="description" data-i18n="cr.story">Story</label>
+      <textarea id="description" maxlength="3000" aria-describedby="wordsLine storyNote" placeholder="Two or three lines are enough: how you found your pet, what it is like, what kind of home suits it." data-i18n-ph="cr.storyPh"></textarea>
+      <div class="muted small" id="wordsLine"><span id="words">0</span> <span data-i18n="cr.words">words</span></div>
+      <p class="muted small" id="storyNote" data-i18n="cr.storyNote">Leave out phone numbers, home addresses and bank details. When you send the page, the story goes into the link word for word, including any place you name.</p>
+      <details class="more" id="more"><summary data-i18n="cr.more">More details (optional): vaccination, health, breed, colour</summary>
+        <p class="muted small" data-i18n="cr.moreNote">You can skip these. Vaccination and sterilisation then show as “not sure” on your page. The first four are needed for the estimate; “not sure” is a fine answer.</p>
+        <div class="row">
+          <div><label for="vaccinated" data-i18n="cr.vac">Vaccinated</label><select id="vaccinated"><option value="" selected data-i18n="cr.choose">Choose</option><option value="yes" data-i18n="cr.yes">Yes</option><option value="no" data-i18n="cr.no">No</option><option value="unsure" data-i18n="cr.unsure">Not sure</option></select></div>
+          <div><label for="dewormed" data-i18n="cr.dew">Dewormed</label><select id="dewormed"><option value="" selected data-i18n="cr.choose">Choose</option><option value="yes" data-i18n="cr.yes">Yes</option><option value="no" data-i18n="cr.no">No</option><option value="unsure" data-i18n="cr.unsure">Not sure</option></select></div>
+          <div><label for="sterilised" data-i18n="cr.ste">Sterilised</label><select id="sterilised"><option value="" selected data-i18n="cr.choose">Choose</option><option value="yes" data-i18n="cr.yes">Yes</option><option value="no" data-i18n="cr.no">No</option><option value="unsure" data-i18n="cr.unsure">Not sure</option></select></div>
+          <div><label for="breed1" data-i18n="cr.breed">Breed</label><select id="breed1"></select></div>
+        </div>
+        <div class="row">
+          <div><label for="health" data-i18n="cr.health">Health</label><select id="health"><option value="1" data-i18n="cr.healthy">Healthy</option><option value="2" data-i18n="cr.minor">Minor injury</option><option value="3" data-i18n="cr.serious">Serious injury</option></select></div>
+          <div><label for="color1" data-i18n="cr.c1">Main colour</label><select id="color1"></select></div>
+        </div>
+        <div class="row">
+          <div><label for="size" data-i18n="cr.size">Size when grown</label><select id="size"><option value="1" data-i18n="cr.small">Small</option><option value="2" selected data-i18n="cr.medium">Medium</option><option value="3" data-i18n="cr.large">Large</option><option value="4" data-i18n="cr.xl">Extra large</option></select></div>
+          <div><label for="fur" data-i18n="cr.fur">Fur length</label><select id="fur"><option value="1" data-i18n="cr.short">Short</option><option value="2" data-i18n="cr.medium">Medium</option><option value="3" data-i18n="cr.long">Long</option></select></div>
+          <div><label for="color2" data-i18n="cr.c2">Second colour</label><select id="color2"></select></div>
+          <div><label for="color3" data-i18n="cr.c3">Third colour</label><select id="color3"></select></div>
+        </div>
+        <div class="row">
+          <div><label for="fee" data-i18n="cr.fee">Adoption fee (RM)</label><input id="fee" type="number" inputmode="numeric" min="0" max="3000" value="0"></div>
+          <div><label for="photoCount" data-i18n="cr.photoCount">Photos in the adoption listing</label><input id="photoCount" type="number" inputmode="numeric" min="0" max="30" value="1"></div>
+        </div>
+        <p><button class="btn secondary" type="submit" data-i18n="cr.showEst">Show the estimate</button></p>
+        <p class="muted small" id="photosNote" data-i18n="cr.photosNote">Photos are resized in your browser. A small fingerprint (aHash) of each photo is kept to warn you if you use the same photo again in this browser.</p>
+      </details>
   </form>
 
+  <section id="goalsCard" class="card" aria-labelledby="goalsTitle">
+    <h2 class="h3" id="goalsTitle" data-i18n="cr.goals">2. What does your pet need?</h2>
+    <p class="muted small" data-i18n="cr.goalsNote">Tick only what you need help with. A medical need asks for the number of the vet invoice or quote. No number on the paper? Write the clinic name and the date, like “Klinik ABC 23-12”. This stays on your own page and is not put in the link.</p>
+    <div id="goals"></div>
+    <p class="muted small" data-i18n="prices.note">Amounts are examples based on SPCA Selangor published fees. Replace them with the amounts on your own vet invoice or quote.</p>
+    <div id="createErr" class="error" role="alert"></div>
+    <p><button class="btn wide" id="create" type="button" data-i18n="cr.create">Make the page</button></p>
+    <p><button class="linklike" id="estimate" type="submit" form="pet" data-i18n="cr.estimate">Only check how long it might wait</button></p>
+  </section>
+
+  <section id="done" hidden aria-labelledby="doneTitle" tabindex="-1">
+    <h2 id="doneTitle" data-i18n="cr.done">3. Your page is ready. Send it.</h2>
+    <div id="warn"></div>
+    <div id="share"></div>
+    <p class="muted small" id="storeNote"></p>
+    <p class="muted small" data-i18n="cr.edit">Something to correct? Change it above and press “Make the page” again. You get a new link; the old link keeps showing the old text.</p>
+    <p><a id="openPage" href="#" data-i18n="cr.open">Open my page, with the simulated sponsor demo</a></p>
+  </section>
+
   <section id="result" class="card" hidden aria-live="polite" aria-labelledby="riskTitle" tabindex="-1">
-    <h2 class="h3" id="riskTitle" data-i18n="cr.riskTitle">Estimated long-stay risk</h2>
+    <h2 class="h3" id="riskTitle" data-i18n="cr.riskTitle">Could your pet wait more than 100 days? (only shown to you)</h2>
+    <div id="needMore">
+      <p data-i18n="cr.needMore">We can estimate this from past listings, but not from a name, an age and a story alone: the number would be far too high. Answer four short questions first: vaccinated, dewormed, sterilised, breed.</p>
+      <button class="btn secondary" type="button" id="answer" data-i18n="cr.answer">Answer the four questions</button>
+    </div>
+    <div id="estimateBody" hidden>
     <div class="risk" id="riskPct"></div>
     <div id="riskText"></div>
     <p class="muted small" id="riskExplain"></p>
+    <p class="muted small" data-i18n="cr.defaults">Health, colour, size and fur count as healthy, black, medium and short unless you changed them.</p>
+    <label for="listed" data-i18n="cr.listed">How many pets have you listed for adoption, including this one? (optional)</label>
+    <select id="listed" aria-describedby="listedNote"><option value="" data-i18n="cr.listedNone">Prefer not to say / not sure</option><option value="1">1</option><option value="2-5">2–5</option><option value="6-20">6–20</option><option value="21-100">21–100</option><option value="101+" data-i18n="cr.listedMax">More than 100</option></select>
+    <p class="muted small" id="listedNote" data-i18n="cr.listedNote">Only used to correct the percentage on this screen. It is not saved or shared, and it does not change the order in the list for sponsor funds.</p>
+    <p class="notice" id="sizeNote"></p>
     <h3 data-i18n="cr.change">What you could change</h3>
     <ul id="sugg" class="sugg"></ul>
-    <p class="muted small" data-i18n="cr.changeExplain">Changes are estimated by re-running the model with that one detail changed. They show patterns in past listings (correlation), not proof that the change causes faster adoption.</p>
-  </section>
-
-  <section id="goalsCard" class="card" hidden aria-labelledby="goalsTitle">
-    <h2 class="h3" id="goalsTitle" data-i18n="cr.goals">Sponsor goals</h2>
-    <p class="notice" data-i18n="prices.note"></p>
-    <div id="goals"></div>
-    <p class="muted small" data-i18n="cr.goalsNote">Medical goals need the reference number of the vet invoice or quote. Sponsors see it on the page.</p>
-    <div id="createErr" class="error" role="alert"></div>
-    <button class="btn" id="create" type="button" data-i18n="cr.create">Create sponsor page</button>
-  </section>
-
-  <section id="done" class="card" hidden aria-labelledby="doneTitle" tabindex="-1">
-    <h2 class="h3" id="doneTitle" data-i18n="cr.done">Page created</h2>
-    <div id="warn"></div>
-    <p><a class="btn" id="openPage" href="#" data-i18n="cr.open">Open the sponsor page</a></p>
-    <p class="muted small" id="storeNote"></p>
+    <p class="muted small" data-i18n="cr.changeExplain">Each line re-runs the model with that one detail changed, and shows the result whether the estimate goes down or up. These are patterns in past listings (correlation), not proof that the change causes a faster or slower adoption.</p>
+    <div id="careCard" hidden>
+      <h3 data-i18n="care.title">Vaccination, deworming and sterilisation: not a tip</h3>
+      <p data-i18n="care.text">Decide these with your vet, and list them truthfully, whatever the score does. Do not do, skip or hide any of them because of this number.</p>
+      <ul id="care" class="sugg"></ul>
+      <p class="muted small" data-i18n="care.why">A higher number here is a pattern in old listings, not an effect of the treatment. For example, pets listed as sterilised were much older (median 12 months, against 2 months for those not sterilised).</p>
+    </div>
+    <p class="muted small"><a href="fund.html" data-i18n="cr.fund">See the list for sponsor funds (sorted by the estimate)</a></p>
+    </div>
   </section>
 </main>
 <footer><p data-i18n="footer.main">PawPage is a hackathon prototype. No data is taken from the live PetFinder.my site. Payments are simulated.</p></footer>

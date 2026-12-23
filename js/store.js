@@ -10,7 +10,25 @@ import { DEMO_PETS } from './demo-pets.js';
 
 const K = { pet: (id) => `pawpage:pet:${id}`, index: 'pawpage:index', owner: (id) => `pawpage:owner:${id}` };
 
-export function localBackend(storage = globalThis.localStorage, now = () => Date.now()) {
+/**
+ * localStorage that never throws. Some in-app browsers block it (an error, or null), and it can be full. Then what is
+ * written stays in memory until the tab closes, and `temporary` says so. The share link needs no storage.
+ */
+export function safeStorage(get = () => globalThis.localStorage) {
+  const mem = new Map();
+  let real = null;
+  try { real = get(); } catch { /* blocked */ }
+  return {
+    temporary: false,
+    getItem(k) { if (mem.has(k)) return mem.get(k); try { return real.getItem(k); } catch { return null; } },
+    setItem(k, v) {
+      if (!this.temporary) { try { real.setItem(k, v); return; } catch { this.temporary = true; } }
+      mem.set(k, String(v));
+    },
+  };
+}
+
+export function localBackend(storage = safeStorage(), now = () => Date.now()) {
   const read = (k, d) => { try { const v = storage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const write = (k, v) => storage.setItem(k, JSON.stringify(v));
   const index = () => read(K.index, []);
@@ -23,6 +41,7 @@ export function localBackend(storage = globalThis.localStorage, now = () => Date
 
   return {
     kind: 'local',
+    get temporary() { return storage.temporary === true; },
     async createPet(input) {
       const v = validatePet(input);
       if (!v.ok) fail(v.errors);
@@ -79,7 +98,7 @@ export function localBackend(storage = globalThis.localStorage, now = () => Date
   };
 }
 
-export function workerBackend(apiBase, fetchImpl = globalThis.fetch, storage = globalThis.localStorage) {
+export function workerBackend(apiBase, fetchImpl = globalThis.fetch, storage = safeStorage()) {
   const base = apiBase.replace(/\/+$/, '');
   async function call(method, path, body) {
     const res = await fetchImpl(`${base}${path}`, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });

@@ -82,7 +82,7 @@ export function nextGoal(pet) {
 
 /**
  * WhatsApp text in the current language.
- * kind 'ask' (anyone sharing), 'gave' (after a gift: needs amountRM, goalId), 'update' (after a milestone update).
+ * kind 'ask' (anyone sharing), 'mine' (the rescuer sending a page made in this browser), 'gave' (after a gift: needs amountRM, goalId), 'update' (after a milestone update).
  */
 export function whatsappText(pet, { kind = 'ask', url = '', amountRM, goalId, update } = {}, t) {
   const name = pet.form?.name || t('card.shelterPet');
@@ -95,6 +95,11 @@ export function whatsappText(pet, { kind = 'ask', url = '', amountRM, goalId, up
     s = ng ? t('wa.update', { update: upd, next: lower(goalLabel(t, ng.id)), left: goalRemaining(ng) }) : t('wa.updateDone', { update: upd });
   } else if (kind === 'gave') {
     s = t('wa.gave', { name, goal: lower(goalLabel(t, goalId)), a: amountRM, left: tt.target - tt.raised });
+  } else if (kind === 'mine') { // the rescuer sends their own page: every open need, no claim of a shelter or of payments
+    const open = pet.goals.filter((g) => !isFunded(g));
+    const own = pet.form?.name;
+    s = open.length ? t(own ? 'wa.mine' : 'wa.mineNoName', { name: own, needs: open.map((g, i) => `${i ? lower(goalLabel(t, g.id)) : goalLabel(t, g.id)} RM${goalRemaining(g)}`).join(', ') }) : t('wa.askDone', { name });
+    return [s, DEMO_MODE ? t('wa.demoMine') : '', url].filter(Boolean).join(' ');
   } else {
     s = ng ? t('wa.ask', { name, goal: lower(goalLabel(t, ng.id)), left: goalRemaining(ng), raised: tt.raised, target: tt.target }) : t('wa.askDone', { name });
   }

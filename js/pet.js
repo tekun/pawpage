@@ -1,11 +1,12 @@
-import { loadModel, riskBand } from './model.js';
+// Sponsor page. The long-stay score is not loaded or shown here: it is for the rescuer and for sponsor funds only.
 import { createStore } from './store.js';
 import { API_BASE, MATCH } from './config.js';
 import { totals, goalRemaining, suggestedGift } from './campaign.js';
 import { randomId } from './ids.js';
 import { mountLang, t, getLang } from './i18n.js';
 import { $, esc, petImage, ageText, bar } from './ui.js';
-import { drawCard, drawUpdateCard, CARD_W, CARD_H } from './card.js';
+import { drawCard, drawUpdateCard } from './card.js';
+import { buildLink, makeCanvas, mountShareBox, shareBoxHtml } from './sharebox.js';
 import { sponsorWall, updateOptions, updateText, whatsappText, whatsappUrl } from './donorloop.js';
 
 mountLang();
@@ -14,7 +15,7 @@ const params = new URLSearchParams(location.search);
 const id = params.get('id') || '';
 const main = $('#main');
 let pet = null;
-let model = null;
+let shared = null; // built share link of a page that exists only in this browser
 let method = 'sim-qr';
 let currentGoal = null;
 let opener = null;
@@ -22,7 +23,15 @@ let opener = null;
 const goalName = (g) => t(`goal.${g.id}`) || g.label;
 const petName = () => pet.form.name || t('pt.thisPet');
 const pageUrl = (ref) => `${location.origin}${location.pathname}?id=${encodeURIComponent(pet.id)}${ref ? `&ref=${ref}` : ''}`;
-const waLink = (opts, id = '') => `<a class="btn secondary wa"${id ? ` id="${id}"` : ''} href="${esc(whatsappUrl(whatsappText(pet, opts, t)))}" target="_blank" rel="noopener" aria-label="${esc(t('wa.btnAria', { name: petName() }))}">${t('wa.btn')}</a>`;
+// Demo pets and server pages open anywhere by id. A page saved only in this browser needs a link that carries its data.
+const needsLink = () => store.kind === 'local' && !pet.synthetic;
+let waOpts = {};
+const shareUrlFor = (ref) => (needsLink() ? shared?.url || '' : pageUrl(ref));
+const waHref = (opts) => whatsappUrl(whatsappText(pet, opts, t));
+const waLink = (opts, id) => {
+  waOpts[id] = opts;
+  return `<a class="btn secondary wa" id="${id}" href="${esc(waHref(opts))}" target="_blank" rel="noopener" aria-label="${esc(t('wa.btnAria', { name: petName() }))}">${t('wa.btn')}</a>`;
+};
 
 function wallHtml() {
   const w = sponsorWall(pet);
@@ -43,7 +52,7 @@ function updatesHtml(owner) {
 }
 
 async function init() {
-  [model, pet] = await Promise.all([loadModel('model.json').catch(() => null), store.getPet(id)]);
+  pet = await store.getPet(id);
   if (!pet) {
     document.title = `${t('pt.notFound')} · PawPage`;
     main.innerHTML = `<h1>${t('pt.notFound')}</h1><p><a href="index.html">${t('pt.seeAll')}</a></p>`;
@@ -52,12 +61,25 @@ async function init() {
   render();
 }
 
+const shareNote = () => (needsLink() ? `<p class="muted small">${t('share.short')}</p>` : '');
+const shareHtml = () => (needsLink() ? shareBoxHtml(pet) : `<p>${waLink({ kind: 'ask', url: pageUrl() }, 'waAsk')}</p>`);
+
+/** Build the link once, then put it into every WhatsApp button on the page. */
+let linkP = null;
+async function fillShare() {
+  if (!needsLink()) return;
+  if (!linkP) linkP = buildLink(pet); // not ??=: Safari before 14 refuses the whole file
+  mountShareBox(pet, linkP);
+  try { shared = await linkP; } catch { return; } // the box shows the message
+  for (const [k, opts] of Object.entries(waOpts)) { const a = document.getElementById(k); if (a) a.href = waHref({ ...opts, url: shared.url }); }
+}
+
 function render(extraTop = '') {
+  waOpts = Object.fromEntries(Object.entries(waOpts).filter(([k]) => extraTop.includes(`id="${k}"`)));
   const f = pet.form;
   const name = petName();
   document.title = t('pt.title', { name });
   const tt = totals(pet);
-  const band = model ? riskBand(model.score(f)) : null;
   const matchLeft = MATCH.enabled ? Math.max(0, MATCH.capRM - (pet.matchedRM || 0)) : 0;
   const owner = store.ownerKey(pet.id);
   const gifts = (pet.gifts || []).slice(-5).reverse();
@@ -68,10 +90,9 @@ function render(extraTop = '') {
     ${params.get('ref') ? `<p class="notice">${t('pt.friend')}</p>` : ''}
     <img class="hero-photo" src="${esc(petImage(pet))}" alt="${esc(heroAlt)}">
     <h1>${esc(name)}</h1>
-    <div>${band ? `<span class="pill ${band.key}">${esc(t(`risk.${band.key}`))}</span>` : ''}${pet.synthetic ? `<span class="pill demo">${t('pt.synthetic')}</span>` : ''}${pet.rescuer?.verified ? `<span class="pill sim">✓ ${t('common.verified')}</span>` : `<span class="pill">${t('pt.notVerified')}</span>`}${pet.duplicateWarnings ? `<span class="pill mid">${t('pt.dup')}</span>` : ''}</div>
+    <div>${pet.synthetic ? `<span class="pill demo">${t('pt.synthetic')}</span>` : ''}${pet.rescuer?.verified ? `<span class="pill sim">✓ ${t('common.verified')}</span>` : `<span class="pill">${t('pt.notVerified')}</span>`}${pet.duplicateWarnings ? `<span class="pill mid">${t('pt.dup')}</span>` : ''}</div>
     <p class="muted">${species} · ${ageText(f.ageMonths)} · ${f.gender === 'group' ? t('pt.groupOf', { n: f.quantity }) : t(`g.${f.gender}`)} · ${t('pt.facts', { v: t(`yn.${f.vaccinated}`), s: t(`yn.${f.sterilised}`) })}</p>
-    ${band ? `<p class="muted small">${t('pt.riskNote')}</p>` : ''}
-    <p>${waLink({ kind: 'ask', url: pageUrl() }, 'waAsk')}</p>
+    ${shareHtml()}
     ${updatesHtml(owner)}
     <section class="card" aria-labelledby="storyTitle"><h2 class="h3" id="storyTitle">${t('pt.story')}</h2><p${f.description && String(pet.id || '').startsWith('demo') ? ' lang="en"' : ''}>${esc(f.description || t('pt.noStory')).replace(/\n/g, '<br>')}</p></section>
     <section class="card" aria-labelledby="goalsTitle">
@@ -105,6 +126,7 @@ function render(extraTop = '') {
 
   main.querySelectorAll('[data-sponsor]').forEach((b) => b.addEventListener('click', () => openCheckout(b.dataset.sponsor, b)));
   $('#verify')?.addEventListener('click', verify);
+  fillShare();
   main.querySelectorAll('[data-update]').forEach((b) => b.addEventListener('click', () => postUpdate(b)));
 }
 
@@ -117,9 +139,9 @@ async function postUpdate(btn) {
     const text = updateText(u, pet, t);
     render(`<section class="card" id="upDone" tabindex="-1" aria-labelledby="upDoneTitle"><h2 class="h3" id="upDoneTitle">${t('up.posted')}</h2>
       <img class="sharecard" id="upCardImg" alt="${esc(t('up.cardAlt', { text }))}">
-      <div class="row"><a class="btn" id="upDl" download="pawpage-update-card.png">${t('up.card')}</a>${waLink({ kind: 'update', update: u, url: pageUrl() }, 'waUpdate')}</div></section>`);
+      <div class="row"><a class="btn" id="upDl" download="pawpage-update-card.png">${t('up.card')}</a>${waLink({ kind: 'update', update: u, url: shareUrlFor() }, 'waUpdate')}</div>${shareNote()}</section>`);
     $('#upDone').focus();
-    const blob = await makeCanvas((ctx, img) => drawUpdateCard(ctx, pet, img, u, t));
+    const blob = await makeCanvas(pet, (ctx, img) => drawUpdateCard(ctx, pet, img, u, t));
     if (blob) { const url = URL.createObjectURL(blob); $('#upCardImg').src = url; $('#upDl').href = url; }
   } catch (e) {
     const err = $('#upErr');
@@ -175,7 +197,10 @@ for (const tab of [$('#tabQr'), $('#tabCard')]) {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); setMethod(method === 'sim-qr' ? 'sim-card' : 'sim-qr', true); }
   });
 }
-$('#coCancel').addEventListener('click', () => $('#checkout').close());
+// Safari before 15.4 has no <dialog> methods.
+const openDialog = () => { const d = $('#checkout'); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+const closeDialog = () => { const d = $('#checkout'); if (d.close) d.close(); else { d.removeAttribute('open'); opener?.focus?.(); } };
+$('#coCancel').addEventListener('click', closeDialog);
 $('#checkout').addEventListener('close', () => opener?.focus?.());
 
 function openCheckout(goalId, from) {
@@ -192,7 +217,7 @@ function openCheckout(goalId, from) {
   drawFakeQr(pet.id + goalId);
   setMethod('sim-qr');
   $('#coPay').disabled = false;
-  $('#checkout').showModal();
+  openDialog();
   $('#coAmount').focus();
 }
 
@@ -205,15 +230,15 @@ $('#coPay').addEventListener('click', async () => {
     const res = await store.sponsor(pet.id, { goalId: currentGoal.id, amountRM, method, displayName: $('#coName').value.trim() || null });
     pet = res.pet;
     opener = null;
-    $('#checkout').close();
+    closeDialog();
     const ref = randomId(8);
-    const shareUrl = pageUrl(ref);
+    const shareUrl = shareUrlFor(ref);
     const gn = goalName(currentGoal);
     render(`<section class="card" id="thanks" tabindex="-1" aria-labelledby="thanksTitle"><h2 class="h3" id="thanksTitle">${t('ty.title')}</h2>
       <p>${esc(res.matchedRM ? t('ty.gaveMatched', { a: amountRM, goal: gn.toLowerCase(), m: res.matchedRM }) : t('ty.gave', { a: amountRM, goal: gn.toLowerCase() }))}</p>
       <img class="sharecard" id="cardImg" alt="${esc(t('ty.cardAlt', { name: petName(), goal: gn, a: amountRM }))}">
       <div class="row"><a class="btn" id="dl" download="pawpage-sponsor-card.png">${t('ty.download')}</a>${waLink({ kind: 'gave', amountRM, goalId: currentGoal.id, url: shareUrl }, 'waGave')}<button class="btn secondary" id="share">${t('ty.share')}</button></div>
-      <p class="muted small" id="shareMsg" role="status"></p></section>`);
+      ${shareNote()}<p class="muted small" id="shareMsg" role="status"></p></section>`);
     $('#thanks').focus();
     $('#thanks').scrollIntoView({ behavior: 'smooth' });
     $('#share').addEventListener('click', async () => {
@@ -245,20 +270,7 @@ $('#coPay').addEventListener('click', async () => {
   }
 });
 
-function loadImg(src) {
-  return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-}
-
-/** Draw a 1080x1920 card (stories/status) and return it as a PNG blob, or null without canvas. */
-async function makeCanvas(draw) {
-  const c = document.createElement('canvas'); c.width = CARD_W; c.height = CARD_H;
-  const ctx = c.getContext('2d');
-  if (!ctx) return null;
-  const img = await loadImg(petImage(pet)).catch(() => null);
-  draw(ctx, img);
-  return new Promise((res) => c.toBlob(res, 'image/png'));
-}
 /** "I sponsored <name>" card; shows the latest milestone update if there is one. */
-const makeCard = (amountRM, goalLabel) => makeCanvas((ctx, img) => drawCard(ctx, pet, img, amountRM, goalLabel, t));
+const makeCard = (amountRM, goalLabel) => makeCanvas(pet, (ctx, img) => drawCard(ctx, pet, img, amountRM, goalLabel, t));
 
 init().catch((e) => { main.innerHTML = `<p class="error" role="alert">${esc(t('pt.err', { e: e.message }))}</p>`; });

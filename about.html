@@ -9,20 +9,26 @@
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Pets</a><a href="create.html" data-i18n="nav.shelters">For shelters</a><a href="about.html" aria-current="page" data-i18n="nav.about">About</a></nav></header>
+<header class="top"><a class="logo" href="index.html">PawPage</a><nav aria-label="Main" data-i18n-aria="nav.label"><a href="index.html#pets" data-i18n="nav.pets">Examples</a><a href="create.html" data-i18n="nav.shelters">Make a page</a><a href="about.html" aria-current="page" data-i18n="nav.about">About</a></nav></header>
 <main id="main">
   <p class="notice" id="notTranslated" hidden></p>
   <h1>How PawPage works</h1>
-  <p>PawPage helps shelters raise small, concrete amounts for the pets that are likely to wait longest for a home. This page explains the estimate, its limits, what happens to your data, and what is simulated in this demo.</p>
+  <p>PawPage is for people caring for one rescued cat or dog. It makes a page and a picture card to send on WhatsApp, so people they know can offer help in the chat. PawPage moves no money. A separate demo shows how sponsoring could work, with simulated payments. This page explains the estimate, its limits, what happens to your data, and what is simulated in this demo.</p>
 
   <section class="card" aria-labelledby="h-model">
     <h2 class="h3" id="h-model">The long-stay estimate</h2>
     <ul>
       <li><strong>What it predicts:</strong> the chance that a listing like this one is <em>not</em> adopted within 100 days. In the training data, <span data-fact="base">28%</span> of listings ended that way (the base rate).</li>
-      <li><strong>Training data:</strong> about 15,000 public PetFinder.my listings from 2018–2019, released for the Kaggle "PetFinder.my Adoption Prediction" competition and used under its rules. PawPage does not take data from the live PetFinder.my site.</li>
-      <li><strong>Model:</strong> a small gradient-boosted tree model (LightGBM, <span data-fact="trees">300</span> trees) using only the fields in the shelter form: species, age, breed, gender, group size, size, fur, colours, health, vaccination, deworming, sterilisation, fee, number of photos and videos, story length, whether the pet has a name, and 12 yes/no keyword flags from the story in English and Malay (for example <em>vaccinated / divaksin</em>, <em>litter / tandas</em>, <em>friendly / manja</em>, <em>urgent / segera</em>). It runs in your browser (about 220 KB); there is no prediction server.</li>
-      <li><strong>Accuracy:</strong> cross-validated AUC <span data-fact="auc">0.749</span>. The folds were grouped by rescuer, so the model was always tested on rescuers it had not seen. AUC 0.75 means the model ranks a long-stay listing above a quickly adopted one about 3 times out of 4. It is far from certain for any single pet.</li>
-      <li><strong>Tips:</strong> the "what you could change" list only uses factors a shelter controls (photos, story length, listing vaccination and sterilisation status, a name). Each number comes from re-running the model with that one detail changed.</li>
+      <li><strong>Training data:</strong> about 15,000 public PetFinder.my listings released for the 2018–2019 Kaggle "PetFinder.my Adoption Prediction" competition and used under its rules. PawPage does not take data from the live PetFinder.my site.</li>
+      <li><strong>Model:</strong> a small gradient-boosted tree model (LightGBM, <span data-fact="trees">300</span> trees) using only the fields in the form: species, age, breed, gender, group size, size, fur, colours, health, vaccination, deworming, sterilisation, fee, number of photos and videos, story length, whether the pet has a name, and 12 yes/no keyword flags from the story in English and Malay (for example <em>vaccinated / divaksin</em>, <em>litter / tandas</em>, <em>friendly / manja</em>, <em>urgent / segera</em>). It runs in your browser (about 225 KB); there is no prediction server.</li>
+      <li><strong>Why one pet:</strong> 3,783 of the 5,595 rescuers in this data (68%) had one listing. 44% of those listings were not adopted within 100 days, against 23% of all the others. One listing is not always one animal: 2,644 rescuers (47%) had one listing with a single animal, the others listed a litter or a group. The data may also miss listings a rescuer made elsewhere or at another time.</li>
+      <li><strong>Skipped details, no number:</strong> only species, name, age, gender, photo and story are asked first. With nothing else, the model would say 49% on average where 28% waited. So the percentage appears only after four more answers: vaccinated, dewormed, sterilised and breed. With those, and the other skipped fields at their defaults, it says 30% on average (AUC 0.742, against 0.749 with every field).</li>
+      <li><strong>Less sharp for one-listing rescuers:</strong> AUC is 0.710 inside the group this page is made for, lower than the 0.749 over all listings, and 0.697 when only the ten answers of our form are given. Use it as a hint, not a plan.</li>
+      <li><strong>Accuracy:</strong> cross-validated AUC <span data-fact="auc">0.749</span>. The folds were grouped by rescuer, so the model was always tested on rescuers it had not seen. AUC 0.75 means the model ranks a long-stay listing above one adopted within 100 days about 3 times out of 4. It is far from certain for any single pet.</li>
+      <li><strong>Rescuer size:</strong> on average the estimates match what happened, but not for every rescuer. For rescuers with one listing (3,783 listings) the model said 33% and 44% waited; above 100 listings it said 21% and 12% waited. An optional question in the form corrects for this. On rescuers the correction had not seen, the one-listing group became 44% estimated, 44% observed (measured with every field filled in, not with the short form). The largest group has only 7 rescuers, so that part is less certain.</li>
+      <li><strong>Who sees it:</strong> the person who fills in the form, and a <a href="fund.html">list for sponsor funds</a>. The public pet list and the sponsor pages show no score and no risk label, and are not sorted by it.</li>
+      <li><strong>Tips:</strong> the "what you could change" list covers photos, story length and a name. Each number comes from re-running the model with that one detail changed, and it is shown whether the estimate goes down or up.</li>
+      <li><strong>Vaccination, deworming and sterilisation are not tips.</strong> Marking a pet as sterilised often raises the estimate. That is a pattern in old listings (sterilised pets were older: median 12 months, against 2), not an effect of sterilisation. These are decisions for the vet, never for the score.</li>
     </ul>
   </section>
 
@@ -30,7 +36,7 @@
     <h2 class="h3" id="h-limits">Limits</h2>
     <ul>
       <li><strong>Correlation, not cause.</strong> Listings with more photos were adopted faster on average, but adding photos does not guarantee a faster adoption. Shelters that post more photos may differ in other ways.</li>
-      <li><strong>Old data.</strong> The listings are from 2018–2019. Adoption patterns, prices and the site itself have changed since.</li>
+      <li><strong>Old data.</strong> The listings are from before 2019. Adoption patterns, prices and the site itself have changed since.</li>
       <li><strong>Bias.</strong> The data covers one Malaysian site. It reflects past adopters' preferences (for example for young or light-coloured animals), and a "not adopted in 100 days" label also includes listings that were never updated. The estimate can repeat those patterns. It is used here to send help to pets that may wait longer, never to judge or hide any animal.</li>
       <li><strong>Weaker for some groups.</strong> Measured with rescuer-grouped cross-validation on this browser model: AUC 0.74 for cats, 0.75 for dogs, 0.74 for pets 3 years and older, 0.71 for pets with a health issue, and only 0.655 for listings with no photo (the story keywords moved it by less than 0.002). Treat estimates for unusual pets, and for listings without photos, with extra care.</li>
       <li><strong>Missing signals.</strong> The model does not look at the photos themselves, only at how many there are. From the story it uses only its length and the 12 keyword flags, not its meaning.</li>
@@ -40,9 +46,12 @@
   <section class="card" aria-labelledby="h-privacy">
     <h2 class="h3" id="h-privacy">Privacy</h2>
     <ul>
-      <li>The estimate is computed in your browser. Nothing from the form is sent until you press "Create sponsor page".</li>
-      <li>In this demo, pages are saved only in your own browser (localStorage). With the optional server, a page stores what the shelter entered (pet details, story, up to 3 resized photos and goals), a small fingerprint (aHash) of each photo for duplicate warnings, and the names sponsors choose to show.</li>
-      <li>No accounts, cookies, analytics or advertising trackers. The server uses your IP address only in memory to limit abuse; it is not stored.</li>
+      <li>The estimate is computed in your browser. Nothing from the form leaves your browser until you copy the link or tap the WhatsApp button (or, with the optional server, press "Make the page").</li>
+      <li><strong>Share links.</strong> A link to a page you made carries the page inside it, after the # sign: name, species, age, gender, number of animals, vaccination and sterilisation status, main colour, goals, story, and a tiny blurred photo if it fits. Browsers do not send that part to our web host, but everyone who gets the link can read it, it stays in their browser history, and it cannot be withdrawn. WhatsApp can receive all of it as soon as you tap the WhatsApp button, before you press send. Phone numbers, other long numbers, email addresses and web links are taken out of the story when we recognise them; place names are not. Check the story before you share.</li>
+      <li><strong>Pages opened from such a link are never verified.</strong> Anyone can make one. They say so at the top, show no badge, no invoice and no progress, and have no payment button.</li>
+      <li><strong>"Ask the sender".</strong> The button on a shared page opens WhatsApp with a question ready. The link holds no phone number, so the reader picks the chat; PawPage does not learn who asked or what they wrote.</li>
+      <li>In this demo, pages are saved only in your own browser (localStorage), and what you type is kept in the tab until the page is made (sessionStorage). There is no delete button yet: on a shared phone, clear this site's data in the browser settings. With the optional server, a page stores what the shelter entered (pet details, story, up to 3 resized photos and goals), a small fingerprint (aHash) of each photo for duplicate warnings, and the names sponsors choose to show.</li>
+      <li>No accounts, cookies, analytics or advertising trackers. The site is hosted on GitHub Pages, and GitHub logs visitors' IP addresses for security. The optional server (not deployed) would use your IP address only in memory to limit abuse.</li>
       <li>Do not put personal details such as phone numbers or addresses in the story.</li>
     </ul>
   </section>

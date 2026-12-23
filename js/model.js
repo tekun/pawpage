@@ -78,6 +78,28 @@ export function createModel(json) {
   const score = (form) => probFromVector(buildFeatures(form, breedFreq, flags));
 
   /**
+   * What the model does when ONE detail changes, in every direction: nothing is hidden when the estimate goes up.
+   * tips: presentation details a rescuer controls. care: health status, reported apart because it is never a tip.
+   * dir: 'down' | 'up' | 'flat' (less than half a point). adjust: optional (p) => p, e.g. the rescuer-size correction.
+   */
+  function whatIf(form, adjust = (p) => p) {
+    const from = adjust(score(form));
+    const run = (id, patch, params = {}) => {
+      const to = adjust(score({ ...form, ...patch }));
+      const delta = to - from;
+      return { id, params, patch, from, to, delta, dir: Math.abs(delta) < 0.005 ? 'flat' : delta < 0 ? 'down' : 'up' };
+    };
+    const tips = [], care = [];
+    const photos = num(form.photoCount), words = countWords(form.description);
+    if (photos < 6) { const b = Math.max(6, photos + 3); tips.push(run('photos', { photoCount: b }, { a: photos, b })); }
+    if (words < 80) tips.push(run('description', { description: `${form.description || ''} ${'word '.repeat(80 - words)}` }, { a: words }));
+    if (form.name === null || form.name === undefined || String(form.name).trim() === '') tips.push(run('name', { name: 'Name' }));
+    for (const k of ['vaccinated', 'dewormed', 'sterilised']) if (form[k] !== 'yes') care.push(run(k, { [k]: 'yes' }));
+    return { tips: tips.sort((a, b) => a.delta - b.delta), care };
+  }
+
+  /**
+   * v3 behaviour, no longer shown on any page (it dropped changes that raise the estimate; see whatIf).
    * Up to 3 suggestions, only for presentation factors a shelter controls.
    * Each is re-scored by changing the form and running the model again.
    * delta < 0 means lower estimated long-stay risk. Correlation, not causation.
@@ -104,7 +126,7 @@ export function createModel(json) {
     return out.slice(0, max);
   }
 
-  return { features, breedFreq, buildFeatures: (f) => buildFeatures(f, breedFreq, flags), textFlags: json.text_flags || [], probFromVector, score, suggestions, cvAuc: json.cv_auc, baseRate: json.base_rate };
+  return { features, breedFreq, buildFeatures: (f) => buildFeatures(f, breedFreq, flags), textFlags: json.text_flags || [], probFromVector, score, whatIf, suggestions, cvAuc: json.cv_auc, baseRate: json.base_rate };
 }
 
 export async function loadModel(url = 'model.json') {

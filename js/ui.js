@@ -2,6 +2,14 @@
 import { t } from './i18n.js';
 export const $ = (s, root = document) => root.querySelector(s);
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Copy text. Browsers inside other apps often have no clipboard API, so try the old command too. Returns true when copied. */
+export async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* try the old way */ }
+  const a = document.createElement('textarea');
+  a.value = text; a.setAttribute('readonly', ''); a.className = 'visually-hidden';
+  document.body.appendChild(a);
+  try { a.select(); a.setSelectionRange(0, text.length); return document.execCommand('copy') === true; } catch { return false; } finally { a.remove(); }
+}
 export const pct = (p) => `${Math.round(p * 100)}%`;
 
 export const COLORS = [[1, 'Black', '#2b2b2b'], [2, 'Brown', '#8b5a2b'], [3, 'Golden', '#d9a441'], [4, 'Yellow', '#e8c95a'], [5, 'Cream', '#efdfbf'], [6, 'Gray', '#9ca3af'], [7, 'White', '#f8f8f8']];
