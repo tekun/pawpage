@@ -1,0 +1,79 @@
+[0s] start: 393 MB free
+stored AUC 0.749
+
+judge: app coefficients, same rows 14993 {'all': 4197, 'one listing': 1652, 'more than 20': 771, 'more than 100': 190}
+  reached: all             plain  40.9  corrected  42.3  diff  +1.4 (-0.5 to +3.4)
+  reached: one listing     plain  41.9  corrected  62.8  diff +20.9 (+18.4 to +24.3)
+  reached: more than 20    plain  45.7  corrected  24.0  diff -21.7 (-32.0 to -13.4)
+  reached: more than 100   plain  47.9  corrected   5.3  diff -42.6 (-65.4 to -14.8)
+  waited among picked      plain  57.2  corrected  59.2  diff  +1.9 (-0.8 to +4.4)
+  picked: one listing      plain  34.7  corrected  56.7  diff +21.9 (+20.4 to +24.2)
+  picked: more than 20     plain  22.4  corrected  10.6  diff -11.9 (-17.1 to -8.2)
+
+TEST 2: stored scores, correction cross-fitted by rescuer 14993 {'all': 4197, 'one listing': 1652, 'more than 20': 771, 'more than 100': 190}
+  reached: all             plain  40.9  corrected  42.2  diff  +1.3 (-0.7 to +3.4)
+  reached: one listing     plain  41.9  corrected  62.8  diff +20.9 (+18.3 to +24.5)
+  reached: more than 20    plain  45.7  corrected  23.1  diff -22.6 (-34.1 to -13.1)
+  reached: more than 100   plain  47.9  corrected   1.1  diff -46.8 (-72.2 to -13.9)
+  waited among picked      plain  57.2  corrected  59.0  diff  +1.8 (-1.1 to +4.4)
+  picked: one listing      plain  34.7  corrected  56.6  diff +21.9 (+20.3 to +24.4)
+  picked: more than 20     plain  22.4  corrected  10.4  diff -12.0 (-17.9 to -8.0)
+
+size missing for a random half of rescuers 14993 {'all': 4197, 'one listing': 1652, 'more than 20': 771, 'more than 100': 190}
+  reached: all             plain  40.9  corrected  42.4  diff  +1.5 (+0.4 to +2.5)
+  reached: one listing     plain  41.9  corrected  52.7  diff +10.8 (+8.9 to +12.9)
+  reached: more than 20    plain  45.7  corrected  39.0  diff  -6.6 (-10.8 to -3.4)
+  reached: more than 100   plain  47.9  corrected  38.9  diff  -8.9 (-23.5 to -0.7)
+  waited among picked      plain  57.2  corrected  59.3  diff  +2.0 (+0.5 to +3.3)
+  picked: one listing      plain  34.7  corrected  45.5  diff +10.8 (+9.6 to +12.1)
+  picked: more than 20     plain  22.4  corrected  17.1  diff  -5.3 (-7.9 to -3.3)
+
+all rescuers with more than 20 listings leave it open 14993 {'all': 4197, 'one listing': 1652, 'more than 20': 771, 'more than 100': 190}
+  reached: all             plain  40.9  corrected  42.1  diff  +1.2 (+0.3 to +2.5)
+  reached: one listing     plain  41.9  corrected  58.2  diff +16.3 (+14.8 to +18.7)
+  reached: more than 20    plain  45.7  corrected  41.8  diff  -3.9 (-5.2 to -1.8)
+  reached: more than 100   plain  47.9  corrected  44.2  diff  -3.7 (-7.9 to +0.0)
+  waited among picked      plain  57.2  corrected  58.9  diff  +1.6 (+0.4 to +3.3)
+  picked: one listing      plain  34.7  corrected  51.6  diff +16.9 (+15.5 to +18.7)
+  picked: more than 20     plain  22.4  corrected  20.2  diff  -2.2 (-3.1 to -1.3)
+[18s] stored scores done: 411 MB free
+[23s] models fitted: 393 MB free
+
+TEST 1: held-out rescuers 3065 {'all': 813, 'one listing': 320, 'more than 20': 165, 'more than 100': 7}
+  reached: all             plain  42.6  corrected  43.8  diff  +1.2 (-2.6 to +6.7)
+  reached: one listing     plain  40.9  corrected  61.6  diff +20.6 (+14.1 to +25.6)
+  reached: more than 20    plain  57.6  corrected  32.7  diff -24.8 (-35.8 to -13.1)
+  reached: more than 100   plain  28.6  corrected   0.0  diff -28.6 (-28.6 to +0.0)
+  waited among picked      plain  56.4  corrected  58.1  diff  +1.6 (-4.0 to +7.1)
+  picked: one listing      plain  31.8  corrected  53.3  diff +21.5 (+16.8 to +27.0)
+  picked: more than 20     plain  31.5  corrected  15.3  diff -16.2 (-22.6 to -9.0)
+
+held-out rescuers, ten answers 3065 {'all': 813, 'one listing': 320, 'more than 20': 165, 'more than 100': 7}
+  reached: all             plain  42.7  corrected  43.7  diff  +1.0 (-2.3 to +5.8)
+  reached: one listing     plain  39.1  corrected  60.3  diff +21.3 (+16.4 to +26.5)
+  reached: more than 20    plain  55.8  corrected  29.1  diff -26.7 (-43.2 to -14.5)
+  reached: more than 100   plain  28.6  corrected   0.0  diff -28.6 (-28.6 to +0.0)
+  waited among picked      plain  56.6  corrected  57.9  diff  +1.3 (-3.4 to +5.9)
+  picked: one listing      plain  32.5  corrected  53.5  diff +21.0 (+16.2 to +26.7)
+  picked: more than 20     plain  29.2  corrected  14.0  diff -15.2 (-19.9 to -8.2)
+{
+ "one-listing, held out, AUC": {
+  "age_alone": 0.539,
+  "ours": 0.712
+ },
+ "one-listing, all rows, AUC": {
+  "age_alone": 0.544,
+  "ours": 0.71
+ },
+ "verdict": {
+  "TEST 2: stored scores, correction cross-fitted by rescuer": {
+   "not_worse_overall": true,
+   "better_one_listing": true
+  },
+  "TEST 1: held-out rescuers": {
+   "not_worse_overall": true,
+   "better_one_listing": true
+  }
+ },
+ "use_corrected_order": true
+}

@@ -15,13 +15,13 @@ Status: working prototype (December 2026). Static site live on GitHub Pages; the
 No build step. Serve the folder with any static server, for example `python -m http.server 8080`, then open http://localhost:8080. (Opening the files directly with `file://` does not work, because ES modules and `fetch('model.json')` need HTTP.)
 
 - `index.html`: public list (five synthetic demo pets plus pages made in this browser), newest first, then by name. No score, no risk label. Pages made here have a delete button.
-- `create.html`: six questions, what the pet needs, then the page, the WhatsApp link, the picture card and a text for adoption sites. The estimate is optional and shows no percentage until four more questions are answered (`../ml/quickform_v5.py`).
-- `fund.html`: list for sponsor funds, the only list sorted by the estimate (corrected for rescuer size when given; tested in `../ml/fund_order_v5d.py`).
+- `create.html`: six questions, what the pet needs, then the page, the WhatsApp link, the picture card and a text for adoption sites. The estimate is optional and shows no percentage until four more questions are answered (`ml/quickform_v5.py`).
+- `fund.html`: list for sponsor funds, the only list sorted by the estimate (corrected for rescuer size when given; tested in `ml/fund_order_v5d.py`).
 - `shared.html#…`: a page opened from a share link. The data is in the URL fragment; always labelled not verified, no payment. "Ask the sender" opens WhatsApp with a question ready; the link holds no phone number, so the reader picks the chat.
 - `about.html`: how the estimate works (CV AUC, base rate), limits, privacy and what is simulated.
 - `pet.html?id=…`: sponsor page, simulated checkout, a 1080×1920 "I sponsored" card, and the simulated rescuer-verification flow.
 
-Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --test` (Node 20+). `test/fixtures.json` holds 6 synthetic rows (no competition data) with features and probabilities computed in Python by `../ml/make_fixtures.py` using the same `feats()` code as training; the tests check the JS model returns the same values.
+Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --test` (Node 20+). `test/fixtures.json` holds 6 synthetic rows (no competition data) with features and probabilities computed in Python by `ml/make_fixtures.py` using the same `feats()` code as training; the tests check the JS model returns the same values.
 
 ## Layout
 
