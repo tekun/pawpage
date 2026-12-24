@@ -377,7 +377,7 @@ export const DICT = {
     'fd.title': 'Senarai untuk tabung penajaan · PawPage',
     'fd.h1': 'Untuk tabung penajaan: haiwan yang mungkin paling memerlukan bantuan',
     'fd.lead': 'Untuk syarikat dan tabung yang memilih halaman untuk disokong. Haiwan disusun mengikut anggaran kebarangkalian menunggu lebih 100 hari, bermula dengan yang tertinggi.',
-    'fd.note': 'Titik permulaan, bukan keputusan muktamad. Anggaran ini ialah corak dalam iklan sebelum 2019 dan sering tersilap bagi haiwan tertentu. Susunan ini mengutamakan penyelamat kecil: dalam data lampau, apabila seperlima teratas senarai dibantu, ia merangkumi 63% dan bukan 42% daripada haiwan yang menunggu lama bagi penyelamat dengan satu iklan, tetapi 23% dan bukan 46% bagi penyelamat dengan lebih 20 iklan. Jadi pertimbangkan juga pusat perlindungan besar.',
+    'fd.note': 'Titik permulaan, bukan keputusan muktamad. Anggaran ini ialah corak dalam iklan sebelum 2019 dan sering tersilap bagi seekor haiwan tertentu. Susunan ini mengutamakan penyelamat kecil: dalam data lampau, apabila seperlima teratas senarai dibantu, ia merangkumi 63% dan bukan 42% daripada haiwan yang menunggu lama bagi penyelamat dengan satu iklan, tetapi 23% dan bukan 46% bagi penyelamat dengan lebih 20 iklan. Jadi pertimbangkan juga pusat perlindungan besar.',
     'fd.where': 'Senarai haiwan awam dan halaman penajaan tidak memaparkan anggaran atau susunan ini. Halaman ini tidak memerlukan log masuk, jadi sesiapa yang mempunyai alamatnya boleh membukanya.',
     'fd.line': 'anggaran {p} · RM{left} lagi diperlukan',
     'share.title': 'Hantar melalui WhatsApp',
