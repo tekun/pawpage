@@ -4,7 +4,7 @@ import { buildShareLink, scrubName } from './sharelink.js';
 import { whatsappText, whatsappUrl } from './donorloop.js';
 import { drawPetCard, CARD_W, CARD_H } from './card.js';
 import { listingText } from './listing.js';
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
 import { $, copyText, esc, petImage } from './ui.js';
 
 export function loadImg(src) {
@@ -40,7 +40,7 @@ export async function smallPhotos(pet) {
   return out;
 }
 
-export const buildLink = async (pet) => buildShareLink(pet, new URL('shared.html', location.href).href.split(/[?#]/)[0], { photos: await smallPhotos(pet) });
+export const buildLink = async (pet) => buildShareLink(pet, new URL('shared.html', location.href).href.split(/[?#]/)[0] + (getLang() === 'ms' ? '?lang=ms' : ''), { photos: await smallPhotos(pet) });
 
 /** The rescuer's own message. The name follows the same rules as in the link: no number, web address or "verified". */
 export const ownMessage = (pet, url) => whatsappText({ ...pet, form: { ...pet.form, name: scrubName(pet.form.name) } }, { kind: 'mine', url }, t);

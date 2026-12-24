@@ -132,7 +132,7 @@ export const DICT = {
     'share.title': 'Send it on WhatsApp',
     'share.intro': 'This page is saved only in this browser. The link below carries a copy inside it, so it opens on any phone.',
     'share.inTitle': 'In the link:',
-    'share.in': 'name, species, age, gender, number of animals, vaccination and sterilisation status, main colour, goals and amounts, a tiny preview photo if it fits, and the whole story, including any place or address you wrote in it.',
+    'share.in': 'the language you used, name, species, age, gender, number of animals, vaccination and sterilisation status, main colour, goals and amounts, a tiny preview photo if it fits, and the whole story, including any place or address you wrote in it.',
     'share.outTitle': 'Not in the link:',
     'share.out': 'invoice references, gifts, sponsors, your registration number, the verified badge and the risk estimate. Phone numbers, other long numbers, email addresses and web links in the story are taken out when we recognise them, so check the story yourself too.',
     'share.who': 'Anyone who gets the link can read all of it and pass it on, and you cannot take it back. PawPage\'s web host does not receive the content; WhatsApp can as soon as you tap its button, before you press send. People who open it see “not verified” and cannot pay there.',
@@ -354,7 +354,7 @@ export const DICT = {
     'share.title': 'Hantar melalui WhatsApp',
     'share.intro': 'Halaman ini disimpan dalam pelayar ini sahaja. Pautan di bawah mengandungi salinannya, jadi ia boleh dibuka pada mana-mana telefon.',
     'share.inTitle': 'Terkandung dalam pautan:',
-    'share.in': 'nama, spesies, umur, jantina, bilangan haiwan, status vaksin dan pemandulan, warna utama, sasaran dan jumlah, gambar pratonton kecil jika muat, dan keseluruhan cerita, termasuk apa-apa tempat atau alamat yang anda tulis di dalamnya.',
+    'share.in': 'bahasa yang anda gunakan, nama, spesies, umur, jantina, bilangan haiwan, status vaksin dan pemandulan, warna utama, sasaran dan jumlah, gambar pratonton kecil jika muat, dan keseluruhan cerita, termasuk apa-apa tempat atau alamat yang anda tulis di dalamnya.',
     'share.outTitle': 'Tidak terkandung dalam pautan:',
     'share.out': 'rujukan invois, sumbangan, penaja, nombor pendaftaran anda, lencana pengesahan dan anggaran risiko. Nombor telefon, nombor panjang lain, alamat e-mel dan pautan web dalam cerita dibuang apabila dapat dikesan, jadi sila semak sendiri cerita anda juga.',
     'share.who': 'Sesiapa yang menerima pautan boleh membaca semuanya dan memanjangkannya, dan anda tidak boleh menariknya balik. Pelayan web PawPage tidak menerima kandungannya; WhatsApp boleh menerimanya sebaik sahaja anda menekan butang WhatsApp, sebelum mesej dihantar. Orang yang membukanya akan melihat label “belum disahkan” dan tidak boleh membayar di situ.',
@@ -452,7 +452,13 @@ export const DICT = {
 
 const KEY = 'pawpage:lang';
 let current = 'en';
-try { current = globalThis.localStorage?.getItem(KEY) === 'ms' ? 'ms' : 'en'; } catch { /* storage blocked */ }
+// A friend who never chose a language reads the page in the sender's language (?lang=ms in the link). An own choice always wins, and the link does not change it.
+export const startLang = (stored, search) => (stored === 'ms' || stored === 'en' ? stored : /[?&]lang=ms(&|$)/.test(search || '') ? 'ms' : 'en');
+{
+  let stored = null;
+  try { stored = globalThis.localStorage?.getItem(KEY) ?? null; } catch { /* storage blocked */ }
+  current = startLang(stored, globalThis.location?.search);
+}
 
 export const getLang = () => current;
 export function setLang(lang) {

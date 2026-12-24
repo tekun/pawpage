@@ -8,7 +8,7 @@ import { listingText, askText } from '../js/listing.js';
 import { whatsappText } from '../js/donorloop.js';
 import { ownMessage } from '../js/sharebox.js';
 import { drawPetCard, CARD_H } from '../js/card.js';
-import { DICT, t, setLang } from '../js/i18n.js';
+import { DICT, t, setLang, startLang } from '../js/i18n.js';
 
 const hashOf = (u) => u.slice(u.indexOf('#'));
 const link = async (form = {}) => { const g = goodPet(); return buildShareLink({ ...g, form: { ...g.form, ...form } }, 'https://e.test/shared.html'); };
@@ -222,4 +222,12 @@ test('front page example is labelled as invented before the messages; no newer s
     const code = read(`js/${f}.js`).replace(/\/\/.*$/gm, '');
     assert.ok(!/\?\?=|\|\|=|&&=|\.replaceChildren\(|\.replaceAll\(|\.at\(|\(\?<[=!]/.test(code), f);
   }
+});
+
+test('language of a shared page: the reader\'s own choice, then the sender\'s language, then English', () => {
+  assert.equal(startLang(null, '?lang=ms'), 'ms');
+  assert.equal(startLang(null, '?id=1&lang=ms'), 'ms');
+  assert.equal(startLang('en', '?lang=ms'), 'en');
+  assert.equal(startLang('ms', ''), 'ms');
+  for (const q of ['', undefined, '?lang=en', '?lang=msx', '?lang=<b>']) assert.equal(startLang(null, q), 'en');
 });
