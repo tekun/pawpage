@@ -7,6 +7,7 @@ import { mountLang, t, getLang } from './i18n.js';
 import { $, esc, petImage, ageText, bar } from './ui.js';
 import { drawCard, drawUpdateCard } from './card.js';
 import { buildLink, makeCanvas, mountShareBox, shareBoxHtml } from './sharebox.js';
+import { askDelete, deleteButton } from './deletebox.js';
 import { sponsorWall, updateOptions, updateText, whatsappText, whatsappUrl } from './donorloop.js';
 
 mountLang();
@@ -122,12 +123,20 @@ function render(extraTop = '') {
       <label for="reg">${t('pt.reg')}</label><input id="reg" maxlength="40" autocomplete="off" placeholder="PPM-001-10-2026">
       <label class="check" for="regOk"><input type="checkbox" id="regOk"> ${t('pt.regOk')}</label>
       <div id="verErr" class="error" role="alert"></div><button class="btn secondary" id="verify">${t('pt.verifyBtn')}</button></section>` : ''}
+    ${store.canDelete(pet.id) ? `<section class="card" aria-labelledby="delCardTitle"><h2 class="h3" id="delCardTitle">${t('del.cardTitle')}</h2><p class="muted small">${t('del.links')}</p>${deleteButton(pet)}</section>` : ''}
     <p><a href="index.html#pets">${t('pt.back')}</a></p>`;
 
   main.querySelectorAll('[data-sponsor]').forEach((b) => b.addEventListener('click', () => openCheckout(b.dataset.sponsor, b)));
   $('#verify')?.addEventListener('click', verify);
+  $('[data-delete]', main)?.addEventListener('click', (e) => askDelete(store, pet, e.currentTarget, deleted));
   fillShare();
   main.querySelectorAll('[data-update]').forEach((b) => b.addEventListener('click', () => postUpdate(b)));
+}
+
+function deleted(msg) {
+  document.title = `${t('del.gone')} · PawPage`;
+  main.innerHTML = `<h1 id="gone" tabindex="-1">${t('del.gone')}</h1><p>${esc(msg)}</p><p>${t('del.links')}</p><p><a href="index.html#pets">${t('pt.seeAll')}</a></p>`;
+  $('#gone').focus();
 }
 
 async function postUpdate(btn) {
@@ -273,4 +282,6 @@ $('#coPay').addEventListener('click', async () => {
 /** "I sponsored <name>" card; shows the latest milestone update if there is one. */
 const makeCard = (amountRM, goalLabel) => makeCanvas(pet, (ctx, img) => drawCard(ctx, pet, img, amountRM, goalLabel, t));
 
+// Forward or back to a page that was deleted meanwhile: do not show the old copy.
+window.addEventListener('pageshow', (e) => { if (e.persisted && pet && store.kind === 'local' && !pet.synthetic && !store.canDelete(pet.id)) init(); });
 init().catch((e) => { main.innerHTML = `<p class="error" role="alert">${esc(t('pt.err', { e: e.message }))}</p>`; });

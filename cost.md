@@ -22,7 +22,7 @@ GitHub does not allow Pages to be used to run an online business, or for sensiti
 | Item | Assumption | Note |
 |---|---|---|
 | Page views | 3 per user = 3,000 | landing + pet page + one more |
-| Static transfer | first visit, gzip: 38 KB for the front page, 58 KB for a sponsor page, 41 KB for a shared link, 125 KB for the form (the only common page that loads the 60 KB model); then kept by the browser for 10 minutes | measured on 24 Dec 2026 from this repo: each page's own files, compressed one by one, 1 KB = 1,000 bytes |
+| Static transfer | first visit, gzip: 41 KB for the front page, 61 KB for a sponsor page, 41 KB for a shared link, 127 KB for the form (the only common page that loads the 60 KB model); then kept by the browser for 10 minutes | measured on 25 Dec 2026 from this repo: each page's own files, compressed one by one, 1 KB = 1,000 bytes |
 | Shelters creating a page | 5% = 50 | 1 KV write each |
 | Simulated gifts | 20% of users = 200 | 1 KV write each (gift aggregated into the pet record) |
 | Milestone updates (templated, by the page creator) | at most 2 per funded goal; not counted in the ~250 below, it adds at most a few dozen | 1 KV write each |
@@ -34,7 +34,7 @@ GitHub does not allow Pages to be used to run an online business, or for sensiti
 
 | Resource | Free limit (to verify) | Per 1,000 users | Headroom |
 |---|---|---|---|
-| Static assets (Pages / Workers static assets) | requests free and unlimited; 25 MiB per file, 20,000 files | 3,000 page views, 38–125 KB first load | not a constraint |
+| Static assets (Pages / Workers static assets) | requests free and unlimited; 25 MiB per file, 20,000 files | 3,000 page views, 41–127 KB first load | not a constraint |
 | Worker requests | 100,000 / day | ~3,000 / month | large |
 | Worker CPU | 10 ms per request | validation + one JSON parse; aHash is computed in the browser | should fit; measure with `wrangler tail` |
 | KV reads | 100,000 / day | ~2,000 / month | large |

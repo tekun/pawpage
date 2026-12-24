@@ -37,8 +37,9 @@
     <h2 id="whyTitle" class="h3" data-i18n="idx.whyTitle">Why one pet?</h2>
     <p data-i18n="idx.why">In 14,993 public PetFinder.my listings released for a Kaggle competition, 68% of rescuers had just one listing. 44% of those listings were not adopted within 100 days, against 23% of all the others. This is a pattern in old data, not proof of the cause.</p>
   </section>
-  <h2 id="pets" data-i18n="idx.listTitle">Your pages and five invented examples</h2>
+  <h2 id="pets" tabindex="-1" data-i18n="idx.listTitle">Your pages and five invented examples</h2>
   <p class="muted" data-i18n="idx.listNote">Newest page first, then by name. The order does not use any score, and no pet is hidden.</p>
+  <p class="notice" id="listMsg" role="status"></p>
   <div id="list" class="petlist" aria-live="polite" aria-busy="true"><p class="muted" data-i18n="common.loading">Loading…</p></div>
   <p class="muted small" data-i18n="idx.synth">The five demo profiles are synthetic, written for this demo. They are not real animals and not PetFinder.my listings.</p>
 </main>

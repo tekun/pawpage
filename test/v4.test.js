@@ -11,7 +11,8 @@ import { goodPet, answer } from './helpers.js';
 import { read, loadPage, skip, mem, tick } from './pagehelper.js';
 
 const model = createModel(JSON.parse(read('model.json')));
-const riskOrder = () => [...DEMO_PETS].sort((a, b) => model.score(b.form) - model.score(a.form)).map((p) => p.form.name);
+const est = (p) => sizeCorrected(model.score(p.form), p.listed);
+const riskOrder = () => [...DEMO_PETS].sort((a, b) => est(b) - est(a)).map((p) => p.form.name);
 const submit = async (doc) => { doc.getElementById('pet').dispatchEvent(new doc.defaultView.Event('submit', { cancelable: true })); await tick(80); };
 
 test('public order: newest first, then name; the score changes nothing', () => {
@@ -40,12 +41,12 @@ test('adopter pages show no score, no risk label and do not load the model', { s
   assert.deepEqual(Object.keys(indexEntry('abcdefgh12', full)).sort(), ['h', 'id', 'n', 's', 't']);
 });
 
-test('fund.html is the page sorted by the score, with its caveats', { skip }, async () => {
+test('fund.html is the page sorted by the (size-corrected) score, with its caveats', { skip }, async () => {
   mem.clear();
   const doc = await loadPage('fund.html');
   await tick();
   assert.deepEqual([...doc.querySelectorAll('.fund a')].map((e) => e.textContent), riskOrder());
-  assert.match(doc.querySelector('.notice').textContent, /33% estimated, 44% waited/);
+  assert.match(doc.querySelector('.notice').textContent, /63% instead of 42%.*23% instead of 46%/);
 });
 
 test('whatIf reports both directions and keeps care status out of the tips', () => {
@@ -86,7 +87,7 @@ test('create.html shows a rise as a rise, says care is not a tip, and corrects f
       assert.ok(doc.getElementById('sizeNote').textContent.includes(raw));
     } finally { setLang('en'); }
   }
-  assert.ok(!/listed/.test(read('js/validate.js') + read('js/store.js') + read('js/sharelink.js'))); // not saved, not shared
+  assert.ok(!/listed/.test(read('js/sharelink.js'))); // saved with the page since v5d, never shared (see v5d.test.js)
 });
 
 test('size correction: order of pets kept inside a size, no answer = no change', () => {

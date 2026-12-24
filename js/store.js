@@ -7,6 +7,7 @@ import { validateUpdate, applyUpdate } from './donorloop.js';
 import { findNearDuplicates } from './ahash.js';
 import { randomId, sha256Hex, publicPet, indexEntry } from './ids.js';
 import { DEMO_PETS } from './demo-pets.js';
+import { isSize } from './sizecalib.js';
 
 const K = { pet: (id) => `pawpage:pet:${id}`, index: 'pawpage:index', owner: (id) => `pawpage:owner:${id}` };
 
@@ -25,6 +26,7 @@ export function safeStorage(get = () => globalThis.localStorage) {
       if (!this.temporary) { try { real.setItem(k, v); return; } catch { this.temporary = true; } }
       mem.set(k, String(v));
     },
+    removeItem(k) { mem.delete(k); try { real.removeItem(k); } catch { /* blocked: getItem still tells what is there */ } },
   };
 }
 
@@ -77,6 +79,22 @@ export function localBackend(storage = safeStorage(), now = () => Date.now()) {
       return { ok: true, simulated: true, matchedRM: matched, pet: publicPet(next) };
     },
     ownerKey(id) { return read(K.owner(id), null); },
+    /** Every page stored here was made in this browser; the invented examples are part of the site. */
+    canDelete(id) { return isPetId(id) && !demo(id) && read(K.pet(id), null) !== null; },
+    /** Removes the page with its photos, simulated gifts and totals, its photo fingerprints and its maker key. */
+    async deletePet(id) {
+      if (!this.canDelete(id)) fail(['not found']);
+      storage.removeItem(K.pet(id)); storage.removeItem(K.owner(id));
+      write(K.index, index().filter((e) => e.id !== id));
+      if (storage.getItem(K.pet(id)) !== null) fail(['not deleted']);
+    },
+    /** Answer to "how many pets have you listed?", also when it is given or changed after the page was made. */
+    async setListed(id, size) {
+      const pet = read(K.pet(id), null);
+      if (!pet) return;
+      if (isSize(size)) pet.listed = size; else delete pet.listed;
+      save(pet);
+    },
     async verify(id, ownerKey, registration) {
       const pet = read(K.pet(id), null);
       if (!pet || (await sha256Hex(ownerKey || '')) !== pet.ownerKeyHash) fail(['only the page creator can request verification']);
@@ -108,6 +126,7 @@ export function workerBackend(apiBase, fetchImpl = globalThis.fetch, storage = s
   }
   return {
     kind: 'worker',
+    canDelete: () => false, // the server has no delete call yet
     async createPet(input) {
       const v = validatePet(input); // same checks client-side for fast feedback
       if (!v.ok) { const e = new Error(v.errors.join('; ')); e.details = v.errors; throw e; }

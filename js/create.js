@@ -18,6 +18,7 @@ let photos = []; // { dataUrl, hash }
 let photosP = Promise.resolve(); // photos still being resized
 let photoTurn = 0; // only the latest choice counts
 const made = new Set(); // pages made since this page was opened
+let latest = null; // the page made last
 const int = (id) => Math.round(Number($(id).value) || 0);
 
 async function fillBreeds() {
@@ -174,7 +175,7 @@ $('#answer').addEventListener('click', () => {
   const el = $(`#${NEEDED.find((id) => ['', 'skip'].includes($(`#${id}`).value)) || NEEDED[0]}`);
   el.focus(); el.scrollIntoView({ block: 'center' });
 });
-$('#listed').addEventListener('change', () => { if (!$('#result').hidden) showEstimate(); });
+$('#listed').addEventListener('change', () => { if (latest && store.setListed) store.setListed(latest, $('#listed').value).catch(() => {}); if (!$('#result').hidden) showEstimate(); });
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -229,14 +230,14 @@ $('#create').addEventListener('click', async () => {
   const goals = [...document.querySelectorAll('[data-goal]')]
     .filter((d) => d.querySelector('input[type=checkbox]').checked)
     .map((d) => ({ id: d.dataset.goal, amountRM: Math.round(Number(d.querySelector('.amt').value)), invoiceRef: d.querySelector('.inv')?.value.trim() || undefined }));
-  const input = { form: readForm(), photos: photos.map((p) => p.dataUrl), photoHashes: photos.map((p) => p.hash), goals, risk: await modelP.then((m) => m.score(readForm()), () => 0) }; // the page works without the model; the stored score is never shown
+  const input = { form: readForm(), photos: photos.map((p) => p.dataUrl), photoHashes: photos.map((p) => p.hash), goals, listed: $('#listed').value || undefined, risk: await modelP.then((m) => m.score(readForm()), () => 0) }; // the page works without the model; the stored score is never shown
   try {
     if (nameRefused(input.form.name)) throw new Error('name must not claim a check, an organisation or an amount of money');
     const r = await store.createPet(input);
     // Correcting a page and making it again is normal: do not warn about the rescuer's own photo from a minute ago.
     const items = (r.warnings || []).map((w) => ({ ...w, matches: w.matches.filter((m) => !made.has(m.id)) })).filter((w) => w.matches.length).map((w) => `${esc(t('cr.dupItem', { n: w.photo + 1 }))} ${w.matches.map((m) => `<a href="pet.html?id=${encodeURIComponent(m.id)}">${esc(t('cr.anotherPage'))}</a>`).join(', ')}`);
     $('#warn').innerHTML = items.length ? `<p class="notice" role="alert">${t('cr.dup', { list: items.join('; ') })}</p>` : '';
-    made.add(r.id); clearDraft();
+    made.add(r.id); latest = r.id; clearDraft();
     $('#openPage').href = `pet.html?id=${encodeURIComponent(r.id)}`;
     $('#storeNote').textContent = t(store.kind !== 'local' ? 'cr.storeWorker' : store.temporary ? 'cr.storeTemp' : 'cr.storeLocal');
     $('#openPage').hidden = store.temporary === true; // not saved: another page could not show it
@@ -286,5 +287,7 @@ function restoreDraft() {
   $('#words').textContent = countWords($('#description').value);
 }
 restoreDraft();
+// Back to this form after the page was deleted: start empty, so the next person on this phone does not see it.
+window.addEventListener('pageshow', (e) => { if (e.persisted && latest && store.canDelete && !store.canDelete(latest) && !store.temporary) location.replace('create.html'); });
 for (const el of [form, $('#goals')]) for (const ev of ['input', 'change', 'click']) el.addEventListener(ev, saveDraft);
 $('#jsWait').hidden = true; // last line: everything above works in this browser

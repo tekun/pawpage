@@ -2,6 +2,7 @@
 import { GOAL_TEMPLATES, LIMITS } from './config.js';
 import { isAHash } from './ahash.js';
 import { goalRemaining } from './campaign.js';
+import { isSize } from './sizecalib.js';
 
 const ENUM = {
   species: ['dog', 'cat'],
@@ -79,6 +80,7 @@ export function validatePet(input) {
       v.goals.push({ id: t.id, label: t.label, medical: t.medical, amountRM: g.amountRM, raisedRM: 0, invoiceRef });
     }
   }
+  if (isSize(input.listed)) v.listed = input.listed; // optional; only used for the order of the list for sponsor funds
   const risk = input.risk;
   if (typeof risk !== 'number' || !(risk >= 0 && risk <= 1)) errors.push('risk must be a probability 0-1');
   else v.risk = Math.round(risk * 1e4) / 1e4;

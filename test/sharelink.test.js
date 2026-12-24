@@ -252,7 +252,7 @@ test('text that grows when normalised cannot make a broken or slow link', async 
 });
 
 test('older Safari and in-app browsers: no lookbehind and no top-level await in any page script; loading text warns too', () => {
-  for (const f of ['about', 'ahash', 'breeds', 'campaign', 'card', 'config', 'create', 'demo-pets', 'donorloop', 'fund', 'i18n', 'ids', 'index', 'model', 'order', 'pet', 'shared', 'sharebox', 'listing', 'sharelink', 'sizecalib', 'store', 'ui', 'validate']) {
+  for (const f of ['about', 'ahash', 'breeds', 'campaign', 'card', 'config', 'create', 'deletebox', 'demo-pets', 'donorloop', 'fund', 'i18n', 'ids', 'index', 'model', 'order', 'pet', 'shared', 'sharebox', 'listing', 'sharelink', 'sizecalib', 'store', 'ui', 'validate']) {
     const src = read(`js/${f}.js`);
     assert.ok(!/\(\?<[!=]/.test(src), `${f}: lookbehind`);
     assert.doesNotThrow(() => new Function(src.replace(/^import .*$/gm, '').replace(/^export (?=(async|const|function|let|class))/gm, '')), `${f}: top-level await`);

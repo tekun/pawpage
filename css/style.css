@@ -104,6 +104,12 @@ details.more{border-top:1px solid var(--line);margin-top:12px}
 details.more summary{min-height:44px;padding:11px 0;font-weight:600;color:var(--brand2);cursor:pointer}
 .quote{border-left:4px solid #14532d;background:#f0fdf4;padding:8px 12px;margin:12px 0;overflow-wrap:anywhere}
 
+/* v5d: delete a page */
+.petcell{display:flex;flex-direction:column;gap:8px}
+.btn.danger{background:var(--high)}
+.btn.secondary.danger{background:#fff;color:var(--high);border-color:var(--high)}
+#listMsg:empty{display:none}
+
 /* Accessibility and small screens (360 px) */
 .skip{position:absolute;left:8px;top:-60px;background:#fff;color:var(--brand2);padding:10px 14px;border-radius:8px;z-index:10;font-weight:700}
 .skip:focus{top:8px}

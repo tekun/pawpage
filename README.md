@@ -14,9 +14,9 @@ Status: working prototype (December 2026). Static site live on GitHub Pages; the
 
 No build step. Serve the folder with any static server, for example `python -m http.server 8080`, then open http://localhost:8080. (Opening the files directly with `file://` does not work, because ES modules and `fetch('model.json')` need HTTP.)
 
-- `index.html`: public list (five synthetic demo pets plus pages made in this browser), newest first, then by name. No score, no risk label.
+- `index.html`: public list (five synthetic demo pets plus pages made in this browser), newest first, then by name. No score, no risk label. Pages made here have a delete button.
 - `create.html`: six questions, what the pet needs, then the page, the WhatsApp link, the picture card and a text for adoption sites. The estimate is optional and shows no percentage until four more questions are answered (`../ml/quickform_v5.py`).
-- `fund.html`: list for sponsor funds, the only list sorted by the estimate.
+- `fund.html`: list for sponsor funds, the only list sorted by the estimate (corrected for rescuer size when given; tested in `../ml/fund_order_v5d.py`).
 - `shared.html#…`: a page opened from a share link. The data is in the URL fragment; always labelled not verified, no payment. "Ask the sender" opens WhatsApp with a question ready; the link holds no phone number, so the reader picks the chat.
 - `about.html`: how the estimate works (CV AUC, base rate), limits, privacy and what is simulated.
 - `pet.html?id=…`: sponsor page, simulated checkout, a 1080×1920 "I sponsored" card, and the simulated rescuer-verification flow.
@@ -34,6 +34,7 @@ Tests: `npm install` (jsdom, used only by the accessibility tests) then `node --
 | `js/sharelink.js`, `js/shared.js` | share links without a server: write, strict read, text scrubbing; the page that shows them (textContent only, strict CSP) |
 | `js/sharebox.js`, `js/listing.js` | the "send it" box (link, picture card); text for adoption sites and the question to the sender |
 | `js/order.js`, `js/fund.js` | public order (never uses the score); list for sponsor funds |
+| `js/deletebox.js` | delete a page from this browser: confirmation and removal (links already sent keep working) |
 | `js/sizecalib.js` | optional correction by rescuer size (tested in `ml/size_calib.py`; `model.json` unchanged) |
 | `js/config.js` | illustrative goal prices (SPCA Selangor published fees; shelters replace them with their own vet invoice), 1:1 match, limits, `API_BASE` |
 | `js/store.js` | persistence: localStorage (default demo) or the Worker API |
