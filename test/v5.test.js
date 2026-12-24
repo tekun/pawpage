@@ -1,7 +1,7 @@
 // v5: for a rescuer with one pet. Fewer taps, reply to the sender without a phone number, text for adoption sites, clear card.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { goodPet } from './helpers.js';
+import { goodPet, answer, waitFor } from './helpers.js';
 import { read, loadPage, skip, mem, tick } from './pagehelper.js';
 import { buildShareLink, parseShareHash } from '../js/sharelink.js';
 import { listingText, askText } from '../js/listing.js';
@@ -44,7 +44,7 @@ test('making a page: 6 questions on screen, only food ticked, and one tap makes 
   doc.querySelector('[name=genderR][value=female]').click(); assert.equal($('gender').value, 'female');
   $('description').value = 'Found near the market. Call 012-345 6789.';
   $('create').click();
-  await tick(120);
+  await waitFor(() => $('waAsk')?.hasAttribute('href') && !$('done').hidden);
   assert.equal($('createErr').textContent, ''); assert.ok(!$('done').hidden);
   const text = decodeURIComponent($('waAsk').href.split('text=')[1]);
   assert.match(text, /^I'm looking after Comot, a rescued pet\. Food for one week RM15 still needed\./);
@@ -72,11 +72,14 @@ test('form: medical fields open when ticked; typed prices stay when the species 
   const more = (id) => $(`g-${id}-amt`).closest('.goal-more');
   assert.ok(more('sterilise').hidden);
   $('g-sterilise-on').click(); assert.ok(!more('sterilise').hidden);
+  assert.equal($('g-sterilise-amt').value, ''); // dog or cat not chosen yet
+  doc.querySelector('[name=speciesR][value=dog]').click();
   $('g-vaccine-amt').value = '65';
   assert.equal($('g-sterilise-amt').value, '180');
   doc.querySelector('[name=speciesR][value=cat]').click();
   assert.equal($('g-sterilise-amt').value, '120'); assert.equal($('g-vaccine-amt').value, '65'); assert.ok($('g-sterilise-on').checked);
   doc.querySelector('[name=genderR][value=group]').click(); assert.ok(!$('qtyWrap').hidden); assert.equal($('quantity').value, '2');
+  doc.querySelector('[data-age="6"]').click();
   $('create').click(); await tick(60);
   assert.match($('createErr').textContent, /Sterilisation: enter the vet invoice/); assert.ok($('done').hidden);
   assert.equal(doc.activeElement.id, 'g-sterilise-inv');
@@ -163,7 +166,7 @@ test('a pet without a name, or with a name that must be hidden: every text stays
 
 test('no model (weak signal): the page and the link are still made', { skip }, async () => {
   mem.clear();
-  const doc = await loadPage('create.html', '', { offline: true });
+  const doc = await loadPage('create.html', '', { offline: true }); answer(doc);
   assert.ok(doc.getElementById('jsWait').hidden);
   doc.getElementById('create').click(); await tick(120);
   assert.ok(!doc.getElementById('done').hidden); assert.equal(doc.getElementById('createErr').textContent, '');
@@ -191,7 +194,7 @@ test('changing the language keeps what was typed; a finished page clears it', { 
   mem.clear();
   const doc = await loadPage('create.html');
   const w = doc.defaultView; const $ = (id) => doc.getElementById(id);
-  doc.querySelector('[name=speciesR][value=cat]').click(); doc.querySelector('[data-age="6"]').click();
+  doc.querySelector('[name=speciesR][value=cat]').click(); doc.querySelector('[data-age="6"]').click(); doc.querySelector('[name=genderR][value=female]').click();
   $('g-vaccine-on').click(); $('g-vaccine-inv').value = 'Klinik ABC 23-12';
   $('description').value = 'Two lines.'; $('description').dispatchEvent(new w.Event('input', { bubbles: true }));
   const saved = w.sessionStorage.getItem('pawpage:draft');
@@ -207,7 +210,7 @@ test('changing the language keeps what was typed; a finished page clears it', { 
 test('errors a rescuer can meet are in plain words, in both languages', { skip }, async () => {
   await both(async (l) => {
     const doc = await loadPage('create.html');
-    doc.getElementById('ageMonths').value = '400';
+    answer(doc, { age: '400' });
     doc.getElementById('create').click(); await tick(60);
     assert.equal(doc.getElementById('createErr').textContent, DICT[l]['err.age']);
     assert.equal(doc.activeElement.id, 'ageMonths');

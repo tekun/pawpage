@@ -7,7 +7,7 @@ import { sizeCorrected, SIZES } from '../js/sizecalib.js';
 import { DEMO_PETS } from '../js/demo-pets.js';
 import { publicPet, indexEntry } from '../js/ids.js';
 import { drawPetCard } from '../js/card.js';
-import { goodPet } from './helpers.js';
+import { goodPet, answer } from './helpers.js';
 import { read, loadPage, skip, mem, tick } from './pagehelper.js';
 
 const model = createModel(JSON.parse(read('model.json')));
@@ -73,7 +73,7 @@ test('create.html shows a rise as a rise, says care is not a tip, and corrects f
     try {
       const doc = await loadPage('create.html');
       const set = (id, v) => { doc.getElementById(id).value = v; };
-      set('species', 'cat'); set('ageMonths', '3'); set('photoCount', '5'); set('vaccinated', 'yes'); set('dewormed', 'yes'); set('sterilised', 'no'); set('breed1', '307'); // v5: no percentage before these four answers
+      answer(doc, { species: 'cat', age: '3' }); await tick(); set('photoCount', '5'); set('vaccinated', 'yes'); set('dewormed', 'yes'); set('sterilised', 'no'); set('breed1', '307'); // v5: no percentage before these four answers
       await submit(doc);
       assert.match(doc.getElementById('care').textContent, lang === 'en' ? /Sterilised.*goes UP, \d+% → \d+%/ : /Dimandulkan.*NAIK/);
       assert.ok(!doc.getElementById('careCard').hidden && doc.getElementById('careCard').textContent.includes(DICT[lang]['care.text']));

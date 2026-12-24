@@ -1,6 +1,7 @@
 // Accessibility and i18n checks on the real pages, rendered with jsdom (npm install first).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { answer } from './helpers.js';
 import { readFileSync } from 'node:fs';
 
 const SITE = new URL('../', import.meta.url);
@@ -60,6 +61,7 @@ test('index.html: labels, alt text, landmarks', { skip }, async () => {
 test('create.html: every field labelled, also the goal fields after estimating', { skip }, async () => {
   const doc = await loadPage('create.html');
   assert.deepEqual(problems(doc), []);
+  answer(doc);
   doc.getElementById('pet').dispatchEvent(new doc.defaultView.Event('submit', { cancelable: true }));
   await tick(80);
   assert.ok(doc.querySelectorAll('[data-goal]').length >= 4);
@@ -183,7 +185,7 @@ test('create.html: goal errors are in the reader language, mark the field invali
   const { DICT, setLang } = await import(new URL('js/i18n.js', SITE).href);
   setLang('ms');
   try {
-    const doc = await loadPage('create.html');
+    const doc = await loadPage('create.html'); answer(doc);
     doc.getElementById('pet').dispatchEvent(new doc.defaultView.Event('submit', { cancelable: true }));
     await tick(80);
     doc.getElementById('g-vaccine-on').click(); // v5: medical needs are no longer ticked in advance

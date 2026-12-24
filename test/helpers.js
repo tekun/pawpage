@@ -6,3 +6,11 @@ export const goodPet = () => ({
   goals: [{ id: 'food', amountRM: 15 }, { id: 'sterilise', amountRM: 120, invoiceRef: 'INV-2026-0042' }],
   risk: 0.4321,
 });
+/** Wait for a result instead of a fixed time, so a busy computer does not fail the test. */
+export const waitFor = async (fn) => { for (let i = 0; i < 250 && !fn(); i++) await new Promise((r) => setTimeout(r, 20)); };
+/** Answer the three questions that have no default. */
+export const answer = (doc, { species = 'dog', age = '12', gender = 'male' } = {}) => {
+  doc.querySelector(`[name=speciesR][value=${species}]`).click();
+  const a = doc.getElementById('ageMonths'); a.value = age; a.dispatchEvent(new doc.defaultView.Event('input', { bubbles: true }));
+  doc.querySelector(`[name=genderR][value=${gender}]`).click();
+};

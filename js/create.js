@@ -12,6 +12,7 @@ import { nameRefused } from './sharelink.js';
 mountLang();
 const store = createStore(API_BASE);
 const modelP = loadModel('model.json');
+modelP.catch(() => {}); // offline: the form works without it
 const form = $('#pet');
 let photos = []; // { dataUrl, hash }
 let photosP = Promise.resolve(); // photos still being resized
@@ -21,6 +22,7 @@ const int = (id) => Math.round(Number($(id).value) || 0);
 
 async function fillBreeds() {
   const sp = $('#species').value;
+  if (!sp) { $('#breed1').innerHTML = `<option value="skip">${esc(t('err.ask.species'))}</option>`; return; }
   const { breedFreq } = await modelP;
   const label = (b) => (b.mixed ? t('breed.mixed') : b.other ? t('breed.other') : b.name ?? t('breed.id', { id: b.id }));
   $('#breed1').innerHTML = `<option value="skip">${esc(t('cr.choose'))}</option>` + breedOptions(breedFreq, sp).map((b) => `<option value="${b.id ?? ''}">${esc(label(b))}</option>`).join('');
@@ -38,7 +40,7 @@ for (const seg of document.querySelectorAll('.seg')) {
   seg.addEventListener('change', sync);
   window.addEventListener('pageshow', sync); // browsers restore the radios after "back"
 }
-const showAge = () => { $('#ageHint').textContent = t('cr.ageHint', { a: ageText(int('#ageMonths')) }); };
+const showAge = () => { $('#ageHint').textContent = $('#ageMonths').value === '' ? t('cr.ageAny') : t('cr.ageHint', { a: ageText(int('#ageMonths')) }); };
 $('#ageChips').innerHTML = [2, 6, 12, 36, 96].map((m) => `<button type="button" class="chipbtn" data-age="${m}">${esc(ageText(m))}</button>`).join('');
 $('#ageChips').addEventListener('click', (e) => { const m = e.target.dataset?.age; if (m) { $('#ageMonths').value = m; showAge(); } });
 $('#ageMonths').addEventListener('input', showAge);
@@ -56,6 +58,30 @@ $('#gender').addEventListener('change', () => {
 });
 showAge();
 $('#description').addEventListener('input', () => { $('#words').textContent = countWords($('#description').value); });
+
+// Nothing is chosen in advance, so a hurried rescuer cannot send a wrong fact without noticing. These three have no
+// "not sure" in the link format or in the model, so the page asks. js/validate.js still checks the values.
+const ASKED = ['species', 'ageMonths', 'gender'];
+const missing = () => ASKED.filter((id) => $(`#${id}`).value === '');
+let asking = false;
+/** Show a short prompt at each open question and near the button. Returns true when something is still missing. */
+function askMissing(focus) {
+  const open = missing();
+  for (const id of ASKED) {
+    const box = $(`[data-for=${id}]`) || $(`#${id}`);
+    $(`#${id}Err`).textContent = open.includes(id) ? t(`err.ask.${id}`) : '';
+    if (open.includes(id)) box.setAttribute('aria-invalid', 'true'); else box.removeAttribute('aria-invalid');
+  }
+  const html = open.map((id) => esc(t(`err.ask.${id}`))).join('<br>');
+  if ($('#createErr').innerHTML !== html) $('#createErr').innerHTML = html;
+  asking = open.length > 0;
+  if (asking && focus) {
+    const el = $(`[data-for=${open[0]}] input`) || $(`#${open[0]}`);
+    el.focus(); el.scrollIntoView({ block: 'center' });
+  }
+  return asking;
+}
+for (const ev of ['input', 'change', 'click']) form.addEventListener(ev, () => { if (asking) askMissing(false); });
 
 function readForm() {
   const name = $('#name').value.trim();
@@ -120,6 +146,7 @@ const NEEDED = ['vaccinated', 'dewormed', 'sterilised', 'breed1'];
 const canEstimate = () => NEEDED.every((id) => $(`#${id}`).value !== (id === 'breed1' ? 'skip' : ''));
 
 async function showEstimate() {
+  if (missing().length) { $('#result').hidden = true; return; } // the age was cleared again
   await fillBreedsP;
   const ok = canEstimate();
   $('#needMore').hidden = ok; $('#estimateBody').hidden = !ok;
@@ -151,11 +178,15 @@ $('#listed').addEventListener('change', () => { if (!$('#result').hidden) showEs
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
+  $('#createErr').textContent = '';
+  if (askMissing(true)) return;
   await showEstimate();
   $('#result').focus();
   $('#result').scrollIntoView({ behavior: 'smooth' });
 });
 
+/** Example price; empty while dog or cat is not chosen and the two prices differ. */
+const priceFor = (g, sp) => g.amountRM[sp] ?? (g.amountRM.dog === g.amountRM.cat ? g.amountRM.dog : '');
 /** Only food is ticked. A medical need is the rescuer's choice, and it needs an invoice or quote number. */
 function renderGoals() {
   const sp = $('#species').value;
@@ -163,7 +194,7 @@ function renderGoals() {
     const on = g.id === 'food';
     return `<fieldset class="goal" data-goal="${g.id}"><legend class="visually-hidden">${esc(t(`goal.${g.id}`))}</legend>
       <label class="check" for="g-${g.id}-on"><input type="checkbox" id="g-${g.id}-on" ${on ? 'checked' : ''}> ${esc(t(`goal.${g.id}`))}</label>
-      <div class="row goal-more" ${on ? '' : 'hidden'}><div><label for="g-${g.id}-amt">${t('cr.amount')}</label><input class="amt" id="g-${g.id}-amt" type="number" inputmode="numeric" min="1" max="5000" value="${g.amountRM[sp]}"></div>
+      <div class="row goal-more" ${on ? '' : 'hidden'}><div><label for="g-${g.id}-amt">${t('cr.amount')}</label><input class="amt" id="g-${g.id}-amt" type="number" inputmode="numeric" min="1" max="5000" value="${priceFor(g, sp)}"></div>
       ${g.medical ? `<div><label for="g-${g.id}-inv">${t('cr.invoice')}</label><input class="inv" id="g-${g.id}-inv" maxlength="60" autocomplete="off" placeholder="${esc(t('cr.invoicePh'))}"></div>` : ''}</div></fieldset>`;
   }).join('');
 }
@@ -172,7 +203,7 @@ $('#goals').addEventListener('change', (e) => { if (e.target.type === 'checkbox'
 /** Dog and cat prices differ. Amounts the rescuer typed are kept. */
 function updatePrices() {
   const sp = $('#species').value;
-  for (const g of GOAL_TEMPLATES) { const el = $(`#g-${g.id}-amt`); if (Object.values(g.amountRM).includes(+el.value)) el.value = g.amountRM[sp]; }
+  for (const g of GOAL_TEMPLATES) { const el = $(`#g-${g.id}-amt`); if (el.value === '' || Object.values(g.amountRM).includes(+el.value)) el.value = priceFor(g, sp); }
 }
 
 /** Turn validator messages into the reader's language and point at the field: returns { text, field }. */
@@ -191,9 +222,10 @@ function friendlyError(msg) {
 
 $('#create').addEventListener('click', async () => {
   $('#createErr').textContent = '';
+  for (const el of document.querySelectorAll('#goals [aria-invalid],#name[aria-invalid]')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+  if (askMissing(true)) return;
   $('#create').disabled = true;
   for (let p = null; p !== photosP;) { p = photosP; await p; } // a quick tap must not lose the photo, or use a replaced one
-  for (const el of document.querySelectorAll('#goals [aria-invalid],#ageMonths[aria-invalid],#name[aria-invalid]')) { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
   const goals = [...document.querySelectorAll('[data-goal]')]
     .filter((d) => d.querySelector('input[type=checkbox]').checked)
     .map((d) => ({ id: d.dataset.goal, amountRM: Math.round(Number(d.querySelector('.amt').value)), invoiceRef: d.querySelector('.inv')?.value.trim() || undefined }));
@@ -221,7 +253,9 @@ $('#create').addEventListener('click', async () => {
     const errs = (e.details || [e.message]).map(friendlyError);
     $('#createErr').innerHTML = errs.map((x) => esc(x.text)).join('<br>');
     const fields = errs.map((x) => x.field && $(x.field)).filter(Boolean);
-    for (const el of fields) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'createErr'); }
+    for (const el of fields) { el.setAttribute('aria-invalid', 'true'); if (el.id !== 'ageMonths') el.setAttribute('aria-describedby', 'createErr'); }
+    const age = errs.find((x) => x.field === '#ageMonths');
+    if (age) $('#ageMonthsErr').textContent = age.text;
     fields[0]?.focus();
   } finally {
     $('#create').disabled = false;

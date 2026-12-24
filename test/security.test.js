@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { goodPet } from './helpers.js';
+import { goodPet, answer, waitFor } from './helpers.js';
 import { read, loadPage, skip, mem, storage, tick } from './pagehelper.js';
 import { scrubName, scrubText, parseShareHash, photoDims, toB64url, checksum } from '../js/sharelink.js';
 import { localBackend } from '../js/store.js';
@@ -15,7 +15,7 @@ const link = (p, photo = '-') => { const b = `p1.d${toB64url(deflateRawSync(Buff
 
 test('photos: replacing the choice while the first is still being read never sends the old photo', { skip }, async () => {
   mem.clear();
-  const doc = await loadPage('create.html');
+  const doc = await loadPage('create.html'); answer(doc);
   const w = doc.defaultView; const $ = (id) => doc.getElementById(id);
   let last;
   w.HTMLCanvasElement.prototype.getContext = () => ({ drawImage(i) { last = i; }, getImageData: () => ({ data: new Uint8ClampedArray(4096) }), fillRect() {} });
@@ -27,12 +27,12 @@ test('photos: replacing the choice while the first is still being read never sen
   try {
     pick([{ n: 'OLD1', ms: 40 }, { n: 'OLD2', ms: 40 }]); await tick(15);
     pick([{ n: 'NEW1', ms: 100 }]); await tick(200);
-    $('create').click(); await tick(150);
+    $('create').click(); await waitFor(() => saved().length);
     assert.deepEqual(saved(), [['NEW1']]);
     // also when the choice changes after the button was tapped
     mem.clear();
     pick([{ n: 'OLD3', ms: 40 }]); $('create').click(); await tick(10);
-    pick([{ n: 'NEW2', ms: 80 }]); await tick(300);
+    pick([{ n: 'NEW2', ms: 80 }]); await waitFor(() => saved().length); await tick(100);
     assert.deepEqual(saved(), [['NEW2']]);
   } finally { delete globalThis.createImageBitmap; }
 });
@@ -64,7 +64,7 @@ test('a refused name is refused aloud: message at the field for the rescuer, a n
     setLang(l);
     try {
       mem.clear();
-      let doc = await loadPage('create.html');
+      let doc = await loadPage('create.html'); answer(doc);
       doc.getElementById('name').value = 'Sah oleh SPCA'; doc.getElementById('create').click(); await tick(80);
       assert.ok(DICT[l]['err.name']); assert.equal(doc.getElementById('createErr').textContent, DICT[l]['err.name']);
       assert.equal(doc.activeElement.id, 'name'); assert.ok(doc.getElementById('done').hidden);
@@ -80,7 +80,7 @@ test('a refused name is refused aloud: message at the field for the rescuer, a n
 
 test('storage blocked: the form still makes a link and says the page is not saved; pages open', { skip }, async () => {
   for (const blocked of ['throws', 'null']) {
-    const doc = await loadPage('create.html', '', { blocked });
+    const doc = await loadPage('create.html', '', { blocked }); answer(doc);
     const $ = (id) => doc.getElementById(id);
     assert.ok($('jsWait').hidden, blocked);
     $('name').value = 'Comot'; $('create').click(); await tick(150);
@@ -93,7 +93,7 @@ test('storage blocked: the form still makes a link and says the page is not save
   }
   // storage works again: normal note, link to the page shown
   mem.clear();
-  const ok = await loadPage('create.html'); ok.getElementById('create').click(); await tick(150);
+  const ok = await loadPage('create.html'); answer(ok); ok.getElementById('create').click(); await tick(150);
   assert.equal(ok.getElementById('storeNote').textContent, DICT.en['cr.storeLocal']); assert.ok(!ok.getElementById('openPage').hidden);
 });
 
@@ -103,7 +103,7 @@ test('storage full: saved pages stay readable, the new page still gets its link'
   const set = storage.setItem;
   storage.setItem = () => { throw new Error('QuotaExceededError'); };
   try {
-    const doc = await loadPage('create.html'); doc.getElementById('create').click(); await tick(150);
+    const doc = await loadPage('create.html'); answer(doc); doc.getElementById('create').click(); await tick(150);
     assert.equal(doc.getElementById('storeNote').textContent, DICT.en['cr.storeTemp']);
     assert.match(doc.getElementById('shareView').href, /#p1\./);
     assert.match((await loadPage('pet.html', `?id=${old.id}`)).querySelector('h1').textContent, /Mimi/);
