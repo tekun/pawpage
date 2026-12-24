@@ -83,7 +83,7 @@ test('storage blocked: the form still makes a link and says the page is not save
     const doc = await loadPage('create.html', '', { blocked }); answer(doc);
     const $ = (id) => doc.getElementById(id);
     assert.ok($('jsWait').hidden, blocked);
-    $('name').value = 'Comot'; $('create').click(); await tick(150);
+    $('name').value = 'Comot'; $('create').click(); await waitFor(() => $('shareView')?.href);
     assert.equal($('createErr').textContent, ''); assert.ok(!$('done').hidden);
     assert.equal($('storeNote').textContent, DICT.en['cr.storeTemp']); assert.ok($('openPage').hidden);
     const url = $('shareView').href; assert.equal(parseShareHash(url.slice(url.indexOf('#'))).pet.form.name, 'Comot');
@@ -93,7 +93,7 @@ test('storage blocked: the form still makes a link and says the page is not save
   }
   // storage works again: normal note, link to the page shown
   mem.clear();
-  const ok = await loadPage('create.html'); answer(ok); ok.getElementById('create').click(); await tick(150);
+  const ok = await loadPage('create.html'); answer(ok); ok.getElementById('create').click(); await waitFor(() => ok.getElementById('shareView')?.href);
   assert.equal(ok.getElementById('storeNote').textContent, DICT.en['cr.storeLocal']); assert.ok(!ok.getElementById('openPage').hidden);
 });
 
@@ -103,7 +103,7 @@ test('storage full: saved pages stay readable, the new page still gets its link'
   const set = storage.setItem;
   storage.setItem = () => { throw new Error('QuotaExceededError'); };
   try {
-    const doc = await loadPage('create.html'); answer(doc); doc.getElementById('create').click(); await tick(150);
+    const doc = await loadPage('create.html'); answer(doc); doc.getElementById('create').click(); await waitFor(() => doc.getElementById('shareView')?.href);
     assert.equal(doc.getElementById('storeNote').textContent, DICT.en['cr.storeTemp']);
     assert.match(doc.getElementById('shareView').href, /#p1\./);
     assert.match((await loadPage('pet.html', `?id=${old.id}`)).querySelector('h1').textContent, /Mimi/);

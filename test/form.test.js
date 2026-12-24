@@ -1,7 +1,7 @@
 // The form chooses nothing in advance: a hurried rescuer must not send a wrong species, age or gender.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answer } from './helpers.js';
+import { answer, waitFor } from './helpers.js';
 import { read, loadPage, skip, mem, tick } from './pagehelper.js';
 import { parseShareHash } from '../js/sharelink.js';
 import { DICT, setLang } from '../js/i18n.js';
@@ -49,7 +49,7 @@ test('a missing answer: no page, a prompt at each question and at the button, fo
     $('create').click(); await tick(60);
     assert.equal(doc.activeElement, doc.querySelector('[name=genderR]')); assert.equal($('createErr').textContent, ask(l, 'gender'));
     doc.querySelector('[name=genderR][value=female]').click(); assert.equal($('createErr').textContent, '');
-    $('create').click(); await tick(150);
+    $('create').click(); await waitFor(() => $('shareView')?.href);
     assert.equal(pages(), 1); assert.ok(!$('done').hidden);
     const url = $('shareView').href; const f = parseShareHash(url.slice(url.indexOf('#'))).pet.form;
     assert.deepEqual([f.species, f.ageMonths, f.gender], ['cat', 2, 'female']);
@@ -64,7 +64,7 @@ test('taps: three answers are three taps; age 0 is an answer, an age out of rang
   assert.equal(taps, 3); assert.deepEqual(IDS.map((id) => $(id).value), ['dog', '12', 'male']);
   answer(doc, { age: '400' }); $('create').click(); await tick(60);
   assert.equal($('ageMonthsErr').textContent, DICT.en['err.age']); assert.equal($('createErr').textContent, DICT.en['err.age']); assert.equal(pages(), 0);
-  answer(doc, { age: '0' }); $('create').click(); await tick(150);
+  answer(doc, { age: '0' }); $('create').click(); await waitFor(() => $('shareView')?.href);
   assert.equal($('ageMonthsErr').textContent, ''); assert.equal(pages(), 1);
   // the age is cleared after an estimate: no number for a pet of "0 months"
   $('ageMonths').value = ''; $('vaccinated').value = 'yes'; $('vaccinated').dispatchEvent(new doc.defaultView.Event('change', { bubbles: true })); await tick(60);

@@ -168,7 +168,7 @@ test('no model (weak signal): the page and the link are still made', { skip }, a
   mem.clear();
   const doc = await loadPage('create.html', '', { offline: true }); answer(doc);
   assert.ok(doc.getElementById('jsWait').hidden);
-  doc.getElementById('create').click(); await tick(120);
+  doc.getElementById('create').click(); await waitFor(() => doc.getElementById('shareView')?.href);
   assert.ok(!doc.getElementById('done').hidden); assert.equal(doc.getElementById('createErr').textContent, '');
   assert.match(decodeURIComponent(doc.getElementById('waAsk').href), /shared\.html#p1\./);
 });
