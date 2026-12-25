@@ -1,5 +1,5 @@
 # Reference rows for the browser model test (site/test/fixtures.json).
-# The 5 rows are SYNTHETIC (values made up here, not rows of the Kaggle train.csv), so the
+# The 6 rows are SYNTHETIC (values made up here, not rows of the Kaggle train.csv), so the
 # public site repo holds no competition data. Features come from the real feats() code in
 # export_browser.py (extracted, not re-typed), with breed_freq taken from site/model.json,
 # then scored with the same tree walk as export_browser.py.

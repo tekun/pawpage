@@ -48,8 +48,8 @@ test('fund list: same pet, one-listing rescuer first, missing number uses the pl
   }
 });
 
-test('the numbers on the page are the ones in the test output', async (tc) => {
-  let r; try { r = JSON.parse(read('../ml/hasil_v5d/fund_order.json')); } catch { tc.skip('ml folder not here'); return; }
+test('the numbers on the page are the ones in the test output', async () => {
+  const r = JSON.parse(read('ml/hasil_v5d/fund_order.json'));
   const k = Object.keys(r).find((x) => x.startsWith('TEST 2')), v = r[k].rows, n = (x) => `${Math.round(x)}%`;
   assert.equal(r.use_corrected_order, true);
   assert.ok(DICT.en['fd.note'].includes(`${n(v['reached: one listing'][1])} instead of ${n(v['reached: one listing'][0])}`));

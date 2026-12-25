@@ -1,0 +1,8 @@
+Thu Dec 24 18:29:39 SEAST 2026
+53ed124e9a7cbd79c894efdc5a37b08b5e59bb06c3719f6a1e894d477ba74f9d *PRAREG-ML-V6.md
+ee4fa9794f565bbba304659b07d05d4b446a9fde294f45e8cb8d4eb94f86c099 *ml/holdout_v6.py
+891c5a8ddd0d76adc710858bcf01bcad17eef739bac4c730d0a36e8b57e8efed *ml/export_browser.py
+8eedce06db8864e5c520f7283824922a88eedf19168b1c5ec7681528755df8b1 *ml/textflags.py
+589f0edc5cac690b64e123528025f7a5a571ffa096f620260187917b1c7c6e2b *data/train.csv
+(locked before the first run on real labels)
+Thu Dec 24 18:30:23 SEAST 2026

@@ -258,7 +258,7 @@ test('older Safari and in-app browsers: no lookbehind and no top-level await in 
     assert.doesNotThrow(() => new Function(src.replace(/^import .*$/gm, '').replace(/^export (?=(async|const|function|let|class))/gm, '')), `${f}: top-level await`);
   }
   assert.match(read('shared.html'), /id="main"[^>]*><p[^>]*>Loading… PawPage has not checked this page\..*PawPage belum menyemak halaman ini/);
-  assert.match(read('css/style.css'), /\.hero-photo\.tiny\{[^}]*border-radius:50%;filter:blur\(5px\)/); // see TINJAU-V4-23DES.md before weakening
+  assert.match(read('css/style.css'), /\.hero-photo\.tiny\{[^}]*border-radius:50%;filter:blur\(5px\)/); // the blur protects privacy: do not weaken
 });
 
 test('plainWebp: random damage never throws and never yields a longer or inconsistent file', () => {
